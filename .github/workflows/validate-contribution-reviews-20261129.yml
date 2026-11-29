@@ -1,0 +1,100 @@
+name: Validate current contribution review fixes (2026-11-29)
+'on':
+  push:
+    branches:
+    - validation/review-followups-20261129-v1
+permissions:
+  contents: read
+jobs:
+  contribution_gates:
+    name: PR ${{ matrix.number }} contribution gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - number: 912
+          sha: 04a238fc84980dc3bacf5bb90f9b03efca291142
+        - number: 921
+          sha: fc1b2a2a6c5233a17a2966bc63bf0856c357e909
+        - number: 922
+          sha: 0c104f2bfbc9227d2f90ea61eb300567531ba22d
+    steps:
+    - &id001
+      uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+      with:
+        persist-credentials: false
+    - name: Check out exact contribution source
+      env:
+        SOURCE_SHA: ${{ matrix.sha }}
+      run: |
+        set -euo pipefail
+        git fetch --no-tags --depth=1 origin "$SOURCE_SHA"
+        git checkout --detach "$SOURCE_SHA"
+        test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+        git rev-parse HEAD
+    - &id002
+      uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.12'
+    - &id003
+      uses: astral-sh/setup-uv@d31148d669074a8d0a63714ba94f3201e7020bc3
+      with:
+        version: 0.13.8
+        enable-cache: true
+    - name: Install locked full contribution dependencies
+      run: uv sync --all-extras --locked --python 3.12
+    - name: Verify exact installed source and OSS boundary
+      run: |
+        .venv/bin/python -c 'import pathlib, skillevaluator; assert pathlib.Path(skillevaluator.__file__).resolve().is_relative_to(pathlib.Path.cwd() / "src"); print(skillevaluator.__file__)'
+        .venv/bin/python scripts/check_oss_boundary.py --root . --allowlist config/oss_boundary_allowlist.json
+    - name: Whole repository lint
+      run: make lint PYTHON=.venv/bin/python
+    - name: Full default test suite
+      run: make test PYTHON=.venv/bin/python
+    - name: Wheel and source distribution
+      run: make build PYTHON=.venv/bin/python
+    - name: Verify source and lockfile unchanged
+      env:
+        SOURCE_SHA: ${{ matrix.sha }}
+      run: |
+        test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+        git diff --exit-code
+        git diff --cached --exit-code
+  combined_windows:
+    name: Combined streaming and metadata fixtures on Windows
+    runs-on: windows-2025
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+    - *id001
+    - name: Check out exact contribution source
+      env:
+        SOURCE_SHA: dcbcb82536741a2c1f4ec9ec34a4912ba8eaece1
+      run: |
+        set -euo pipefail
+        git fetch --no-tags --depth=1 origin "$SOURCE_SHA"
+        git checkout --detach "$SOURCE_SHA"
+        test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+        git rev-parse HEAD
+    - *id002
+    - *id003
+    - name: Install locked focused-test dependencies
+      run: uv sync --extra dev --locked --python 3.12
+    - name: Verify native Windows and exact source
+      run: uv run --locked --extra dev python -c 'import os, pathlib, skillevaluator; assert os.name == "nt"; assert
+        pathlib.Path(skillevaluator.__file__).resolve().is_relative_to(pathlib.Path.cwd() / "src"); print(os.name,
+        skillevaluator.__file__)'
+    - name: Run combined digest fixtures on native Windows
+      run: uv run --locked --extra dev python -m pytest -v tests/tier3/test_baseline_digest_streaming.py tests/tier3/test_baseline_file_metadata.py
+        tests/tier3/test_baseline_context_digest.py
+    - name: Verify source and lockfile unchanged
+      env:
+        SOURCE_SHA: dcbcb82536741a2c1f4ec9ec34a4912ba8eaece1
+      run: |
+        test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+        git diff --exit-code
+        git diff --cached --exit-code
