@@ -16,8 +16,8 @@ jobs:
         persist-credentials: false
     - name: Check out exact contribution source
       env:
-        SOURCE_SHA: af9cb8f8ecb68174e77eabff1bdbd42a8e75c77a
-        SOURCE_TREE: 54de1a3001738469b43dd00e21fda121739f84f2
+        SOURCE_SHA: 4143a3f88a992cca5bf5e67194ee29181f3e91bd
+        SOURCE_TREE: dea11257e63c703e0d45a64dcd3b113b0428cd63
       run: |
         set -euo pipefail
         git fetch --no-tags --depth=1 origin "$SOURCE_SHA"
@@ -48,8 +48,8 @@ jobs:
       run: make build PYTHON=.venv/bin/python
     - name: Verify source and lockfile unchanged
       env:
-        SOURCE_SHA: af9cb8f8ecb68174e77eabff1bdbd42a8e75c77a
-        SOURCE_TREE: 54de1a3001738469b43dd00e21fda121739f84f2
+        SOURCE_SHA: 4143a3f88a992cca5bf5e67194ee29181f3e91bd
+        SOURCE_TREE: dea11257e63c703e0d45a64dcd3b113b0428cd63
       run: |
         set -euo pipefail
         test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
