@@ -1,0 +1,58 @@
+name: Validate quality discovery follow-up (2026-11-30)
+'on':
+  push:
+    branches:
+    - validation/quality-discovery-review-20261130-v1
+permissions:
+  contents: read
+jobs:
+  quality_discovery_full_gate:
+    name: PR 910 full gate after discovery-race fix
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+    - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+      with:
+        persist-credentials: false
+    - name: Check out exact contribution source
+      env:
+        SOURCE_SHA: af9cb8f8ecb68174e77eabff1bdbd42a8e75c77a
+        SOURCE_TREE: 54de1a3001738469b43dd00e21fda121739f84f2
+      run: |
+        set -euo pipefail
+        git fetch --no-tags --depth=1 origin "$SOURCE_SHA"
+        git checkout --detach "$SOURCE_SHA"
+        test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+        test "$(git rev-parse 'HEAD^{tree}')" = "$SOURCE_TREE"
+        git rev-parse HEAD 'HEAD^{tree}'
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.12'
+    - uses: astral-sh/setup-uv@d31148d669074a8d0a63714ba94f3201e7020bc3
+      with:
+        version: 0.13.8
+        enable-cache: true
+    - name: Install locked full contribution dependencies
+      run: uv sync --all-extras --locked --python 3.12
+    - name: Verify exact installed source and OSS boundary
+      run: |
+        set -euo pipefail
+        .venv/bin/python -c 'import pathlib, skillevaluator; assert pathlib.Path(skillevaluator.__file__).resolve().is_relative_to(pathlib.Path.cwd() / "src"); print(skillevaluator.__file__)'
+        .venv/bin/python scripts/check_oss_boundary.py --root . --allowlist config/oss_boundary_allowlist.json
+    - name: Whole repository lint
+      run: make lint PYTHON=.venv/bin/python
+    - name: Full default test suite after discovery-race fix
+      timeout-minutes: 60
+      run: make test PYTHON=.venv/bin/python
+    - name: Wheel and source distribution
+      run: make build PYTHON=.venv/bin/python
+    - name: Verify source and lockfile unchanged
+      env:
+        SOURCE_SHA: af9cb8f8ecb68174e77eabff1bdbd42a8e75c77a
+        SOURCE_TREE: 54de1a3001738469b43dd00e21fda121739f84f2
+      run: |
+        set -euo pipefail
+        test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+        test "$(git rev-parse 'HEAD^{tree}')" = "$SOURCE_TREE"
+        git diff --exit-code
+        git diff --cached --exit-code
