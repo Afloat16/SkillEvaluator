@@ -1,0 +1,165 @@
+name: Validate refreshed review contributions (2026-11-30)
+'on':
+  push:
+    branches:
+    - validation/review-main-sync-20261130-v1
+permissions:
+  contents: read
+jobs:
+  focused_contribution_gates:
+    name: PR ${{ matrix.number }} focused regression and build gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+        - number: 905
+          sha: 490bbbdf27cb920f483781269e0cde5d7df65070
+          tree: 2b0d2ed8dcf8f6d5053092f5517912945f9d6709
+          tests:
+          - tests/tier3/test_declarative_preflight_errors.py
+          - tests/tier3/test_declarative_checks.py
+          - tests/tier3/test_declarative_dataset_coverage.py
+        - number: 906
+          sha: 2684f5546dc337a6e3eec431fda10a25434f12bd
+          tree: 8fcc0e810b0ec0f2cecd82478cef7b9eeb4cf0ac
+          tests:
+          - tests/test_history_directory_scale.py
+          - tests/test_tier3_history.py
+        - number: 907
+          sha: eb857bf149f14ca35942d87aba74d339aac44917
+          tree: 1f3ddd24c788804f3144dd9b47d0222d040dd1e9
+          tests:
+          - tests/tier3/test_gym_rollout_streaming.py
+          - tests/tier3/test_gym_multi_step_results.py
+          - tests/tier3/test_gym_trial_identity.py
+          - tests/test_nemo_gym_backend.py
+        - number: 908
+          sha: bbca882561b129fbd9a82e2500e66b8ababbe364
+          tree: cda2c22071e87632b5265e4ae6598864c4aeb833
+          tests:
+          - tests/inference/test_llm_client_initialization.py
+          - tests/inference/test_llm_client.py
+          - tests/test_llm_client_retry.py
+        - number: 909
+          sha: 775577f76680fba9705bf8240662b9a39449e3a1
+          tree: 713750ae73d7438194e6f59a27bb8480fafb9065
+          tests:
+          - tests/test_catalog_worker_failures.py
+          - tests/test_catalog_results.py
+          - tests/test_catalog_discovery.py
+        - number: 911
+          sha: 29c3eda27497abc4ac4673176d6d2a36ef9ce3a3
+          tree: 35801abbd8655562aa00c2f1ad22e5c01cffe12b
+          tests:
+          - tests/test_pass_summary_recovery_scale.py
+          - tests/test_harbor_collector_runtime_failures.py
+          - tests/test_harbor_collector_statistics.py
+          - tests/test_issue55_collector_truth.py
+        - number: 913
+          sha: a2454962c3275695f6e0fea878eaff182f599771
+          tree: 3faa1628c3d80fc8a813810b60856432706691ce
+          tests:
+          - tests/deduplication/utils/test_chunk_budget.py
+          - tests/deduplication/utils/test_chunker.py
+          - tests/deduplication/utils/test_chunk_bounds.py
+          - tests/deduplication/utils/test_chunker_fences.py
+        - number: 914
+          sha: 12cf60dd436681b05e405690097c735d66ce418a
+          tree: 695121cbc70c794a604f03c6abf3b2c92653a409
+          tests:
+          - tests/validators/test_script_lint.py
+        - number: 916
+          sha: 769381c6a9ac78891758940f136afc2688bc75f5
+          tree: d84f1dc563d322fdc5a9e3114115a28a9431d72b
+          tests:
+          - tests/test_report_name_collisions.py
+          - tests/utils/test_helpers.py
+          - tests/reporting/test_reporters.py
+        - number: 921
+          sha: 88b5a45673e619b9a3205a536e231ccc9dd9cfc2
+          tree: 091c6fa9e77f82e24c3f75cbf17aebaf42a573fc
+          tests:
+          - tests/reporting/test_sarif_artifact_reuse.py
+          - tests/reporting/test_sarif_symlink_loops.py
+          - tests/reporting/test_reporters.py
+        - number: 922
+          sha: e2a1aa7bbd6e810b510572cd849bd4a618d74b6e
+          tree: b4ac55f731902225edef38322f3a5c1708a9fbd9
+          tests:
+          - tests/tier3/test_baseline_digest_streaming.py
+          - tests/tier3/test_baseline_file_metadata.py
+          - tests/tier3/test_baseline_context_digest.py
+    steps:
+    - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+      with:
+        persist-credentials: false
+    - name: Check out exact contribution source
+      env:
+        SOURCE_SHA: ${{ matrix.sha }}
+        SOURCE_TREE: ${{ matrix.tree }}
+      run: |
+        set -euo pipefail
+        git fetch --no-tags --depth=1 origin "$SOURCE_SHA"
+        git checkout --detach "$SOURCE_SHA"
+        test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+        test "$(git rev-parse 'HEAD^{tree}')" = "$SOURCE_TREE"
+        git rev-parse HEAD 'HEAD^{tree}'
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.12'
+    - uses: astral-sh/setup-uv@d31148d669074a8d0a63714ba94f3201e7020bc3
+      with:
+        version: 0.13.8
+        enable-cache: true
+    - name: Install locked full contribution dependencies
+      run: uv sync --all-extras --locked --python 3.12
+    - name: Verify exact installed source and OSS boundary
+      run: |
+        set -euo pipefail
+        .venv/bin/python -c 'import pathlib, skillevaluator; assert pathlib.Path(skillevaluator.__file__).resolve().is_relative_to(pathlib.Path.cwd() / "src"); print(skillevaluator.__file__)'
+        .venv/bin/python scripts/check_oss_boundary.py --root . --allowlist config/oss_boundary_allowlist.json
+    - name: Whole repository lint
+      run: make lint PYTHON=.venv/bin/python
+    - name: Set up Node.js for the changed documentation
+      if: ${{ matrix.number == 916 }}
+      uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+      with:
+        node-version: '22'
+    - name: Validate documentation with the pinned Fern CLI
+      if: ${{ matrix.number == 916 }}
+      run: |
+        set -euo pipefail
+        npm ci --prefix fern --ignore-scripts --omit=optional
+        node -e 'const p = require("./fern/package.json"); const c = require("./fern/fern.config.json"); if (p.dependencies["fern-api"] !== c.version) throw new Error("Fern version pins disagree"); console.log("Fern CLI", c.version)'
+        ./fern/node_modules/.bin/fern check
+    - name: Run contribution and integration regressions
+      env:
+        TEST_PATHS_JSON: ${{ toJSON(matrix.tests) }}
+      run: |
+        .venv/bin/python - <<'PY'
+        import json
+        import os
+        from pathlib import Path
+        import subprocess
+        import sys
+
+        paths = json.loads(os.environ["TEST_PATHS_JSON"])
+        assert paths and all(Path(path).is_file() for path in paths)
+        print("Selected regression files:", json.dumps(paths), flush=True)
+        subprocess.run([sys.executable, "-m", "pytest", "-v", *paths], check=True)
+        PY
+    - name: Wheel and source distribution
+      run: make build PYTHON=.venv/bin/python
+    - name: Verify source and lockfile unchanged
+      env:
+        SOURCE_SHA: ${{ matrix.sha }}
+        SOURCE_TREE: ${{ matrix.tree }}
+      run: |
+        set -euo pipefail
+        test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+        test "$(git rev-parse 'HEAD^{tree}')" = "$SOURCE_TREE"
+        git diff --exit-code
+        git diff --cached --exit-code

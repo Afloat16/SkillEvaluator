@@ -99,8 +99,6 @@ All notable changes to SkillEvaluator are documented in this file.
 
 ### Fixed
 
-- Full validation runs use distinct report basenames even when they finish at
-  the same time, preserving each run's JSON, HTML and other selected reports.
 - Tier 3 grading now credits successful Hermes skill reads and shell commands in
   trajectories from other runners. OpenCode file reads, writes, and edits keep
   their paths and replacement text in grading evidence. An unfinished Hermes
