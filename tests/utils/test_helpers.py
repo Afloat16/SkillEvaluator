@@ -163,7 +163,7 @@ class TestMakeTimestampedBasename:
     """Tests for ``make_timestamped_basename`` filename construction."""
 
 
-_CI_ENV_KEYS = ("GITHUB_REF_NAME", "GITHUB_SHA", "GITHUB_REPOSITORY")
+_CI_ENV_KEYS = ("GITHUB_REF_NAME", "GITHUB_SHA", "GITHUB_REPOSITORY", "GITHUB_SERVER_URL")
 
 
 def _clean_ci_env(**overrides: str) -> dict[str, str]:
@@ -381,15 +381,22 @@ class TestResolveGitRemoteUrl:
 
         assert url == "https://github.com/example/project/tree/main/skills"
 
+    @pytest.mark.parametrize(
+        ("remote", "expected_repo"),
+        [
+            ("git@github.com:g/r.git", "g/r"),
+            ("https://user:example-token@github.com/G/R.git", "G/R"),
+        ],
+    )
     @patch("skillevaluator.utils.helpers.subprocess.check_output")
-    def test_ci_branch_overrides_detached_head(self, mock_check_output, tmp_path: Path):
+    def test_ci_branch_overrides_detached_head(self, mock_check_output, tmp_path: Path, remote, expected_repo):
         """GITHUB_REF_NAME takes precedence when the checkout is detached."""
         repo_root = tmp_path / "repo"
         sub_dir = repo_root / "src"
         sub_dir.mkdir(parents=True)
         mock_check_output.side_effect = [
             f"{repo_root}\n",
-            "git@github.com:g/r.git\n",
+            f"{remote}\n",
         ]
         env = _clean_ci_env(
             GITHUB_REF_NAME="feature/x",
@@ -399,7 +406,7 @@ class TestResolveGitRemoteUrl:
         with patch.dict("os.environ", env, clear=True):
             url = resolve_git_remote_url(sub_dir)
         # Branch wins over the SHA because the scan is same-repo.
-        assert url == "https://github.com/g/r/tree/feature/x/src"
+        assert url == f"https://github.com/{expected_repo}/tree/feature/x/src"
 
     def test_pull_request_merge_ref_uses_local_head_without_valid_github_sha(self, tmp_path: Path):
         """A missing or malformed workflow SHA cannot replace the checked-out revision."""
@@ -428,6 +435,45 @@ class TestResolveGitRemoteUrl:
         env = _clean_ci_env(
             GITHUB_REF_NAME="58/merge",
             GITHUB_SHA=workflow_sha,
+            GITHUB_REPOSITORY="NVIDIA/SkillEvaluator",
+        )
+
+        with patch.dict("os.environ", env, clear=True):
+            url = resolve_git_remote_url(skill_dir)
+
+        assert url == f"https://github.com/example/secondary/tree/{head}/skills/demo"
+
+    def test_workflow_ref_from_another_server_does_not_override_checkout(self, tmp_path: Path) -> None:
+        """Matching owner/repository names on different Git servers are distinct origins."""
+        repo_root = tmp_path / "repo"
+        head = _init_git_repo(repo_root, "https://github.com/g/r.git")
+        skill_dir = repo_root / "skills"
+        skill_dir.mkdir()
+        env = _clean_ci_env(
+            GITHUB_REF_NAME="release/workflow-only",
+            GITHUB_REPOSITORY="g/r",
+            GITHUB_SERVER_URL="https://github.example.com",
+        )
+        with patch.dict("os.environ", env, clear=True):
+            url = resolve_git_remote_url(skill_dir)
+
+        assert url == f"https://github.com/g/r/tree/{head}/skills"
+
+    @pytest.mark.parametrize("workflow_ref", ["release/workflow-only", "v2026.11"])
+    @pytest.mark.parametrize("detached", [False, True])
+    def test_branch_and_tag_refs_use_secondary_checkout_head(
+        self, tmp_path: Path, workflow_ref: str, detached: bool
+    ) -> None:
+        """A workflow branch or tag does not identify a revision in another checkout."""
+        repo_root = tmp_path / "secondary"
+        head = _init_git_repo(repo_root, "git@github.com:example/secondary.git")
+        if detached:
+            subprocess.run(["git", "checkout", "--detach", "-q"], cwd=repo_root, check=True)
+        skill_dir = repo_root / "skills" / "demo"
+        skill_dir.mkdir(parents=True)
+        env = _clean_ci_env(
+            GITHUB_REF_NAME=workflow_ref,
+            GITHUB_SHA="a" * 40,
             GITHUB_REPOSITORY="NVIDIA/SkillEvaluator",
         )
 

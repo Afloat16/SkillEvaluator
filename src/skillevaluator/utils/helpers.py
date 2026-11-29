@@ -186,15 +186,22 @@ def resolve_git_remote_url(local_path: Path) -> str | None:
     try:
         # Get the remote origin URL
         remote_url = _git_output(["remote", "get-url", "origin"], repo_root)
+        https_url = _ssh_to_https(remote_url)
+        if not https_url:
+            return None
 
         # Get the current branch.
         # In CI pipelines (detached HEAD), git returns "HEAD" so prefer an
-        # explicitly supplied branch name.
+        # explicitly supplied branch name when it belongs to this repository.
         branch = os.environ.get("GITHUB_REF_NAME", "")
-        if re.fullmatch(r"\d+/merge", branch):
-            # A pull request merge ref belongs to the workflow repository, but
-            # local_path may point into a different checkout. Resolve the
-            # revision from the repository that contains local_path.
+        workflow_repository = os.environ.get("GITHUB_REPOSITORY", "")
+        workflow_server = os.environ.get("GITHUB_SERVER_URL", "https://github.com").rstrip("/")
+        foreign_workflow_ref = bool(branch and workflow_repository) and (
+            https_url.casefold() != f"{workflow_server}/{workflow_repository}".casefold()
+        )
+        if re.fullmatch(r"\d+/merge", branch) or foreign_workflow_ref:
+            # Merge refs and refs belonging to another repository cannot locate
+            # this checkout. Resolve the revision from the evaluated repository.
             try:
                 branch = _git_output(["rev-parse", "HEAD"], repo_root)
             except subprocess.CalledProcessError:
@@ -206,11 +213,6 @@ def resolve_git_remote_url(local_path: Path) -> str | None:
                 branch = "main"
         if branch == "HEAD":
             branch = "main"
-
-        # Convert SSH URL to HTTPS.
-        https_url = _ssh_to_https(remote_url)
-        if not https_url:
-            return None
 
         # Compute the relative path within the repo
         try:
