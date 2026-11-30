@@ -1,0 +1,309 @@
+FFFFFFFF...FFFFFF.FF..F............                                      [100%]
+=================================== FAILURES ===================================
+_ test_harbor_collects_local_convention_artifacts_without_recursive_copy[None] _
+tests/test_harbor_local_environment.py:105: in test_harbor_collects_local_convention_artifacts_without_recursive_copy
+    assert entry.status == "ok"
+E   AssertionError: assert 'failed' == 'ok'
+E     
+E     - ok
+E     + failed
+_ test_harbor_collects_local_convention_artifacts_without_recursive_copy[logs/artifacts] _
+tests/test_harbor_local_environment.py:105: in test_harbor_collects_local_convention_artifacts_without_recursive_copy
+    assert entry.status == "ok"
+E   AssertionError: assert 'failed' == 'ok'
+E     
+E     - ok
+E     + failed
+___________ test_local_exec_writes_and_reads_logical_artifact_paths ____________
+tests/test_harbor_local_environment.py:134: in test_local_exec_writes_and_reads_logical_artifact_paths
+    assert result.return_code == 0, result.stderr
+E   AssertionError: Local mode command blocked: write target /workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_exec_writes_and_rea0/workspace/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_exec_writes_and_rea0/workspace/tests/trial/local-environment/tests/trial/local-environment/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_exec_writes_and_rea0/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_exec_writes_and_rea0/workspace/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_exec_writes_and_rea0/workspace/tests/trial/local-environment/tests/trial/local-environment/workspace/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_exec_writes_and_rea0/workspace/tests/trial/local-environment/tests/trial/local-environment/runtime-logs/artifacts/answer.txt is outside the local run directory.
+E   assert 126 == 0
+E    +  where 126 = ExecResult(stdout='', stderr='Local mode command blocked: write target /workspace/scratch/bca8d20cf45d/systems_new/tes.../tests/trial/local-environment/runtime-logs/artifacts/answer.txt is outside the local run directory.', return_code=126).return_code
+------------------------------ Captured log call -------------------------------
+INFO     harbor.utils.logger.harbor.environments.base:local_environment.py:645 local mode isolation: advisory-only (sandbox disabled by configuration (trusted local mode))
+WARNING  harbor.utils.logger.harbor.environments.base:local_environment.py:647 local mode is NOT kernel-sandboxed; advisory guardrails only: sandbox disabled by configuration (trusted local mode)
+WARNING  harbor.utils.logger.harbor.environments.base:local_environment.py:1027 Local mode command blocked: write target /workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_exec_writes_and_rea0/workspace/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_exec_writes_and_rea0/workspace/tests/trial/local-environment/tests/trial/local-environment/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_exec_writes_and_rea0/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_exec_writes_and_rea0/workspace/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_exec_writes_and_rea0/workspace/tests/trial/local-environment/tests/trial/local-environment/workspace/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_exec_writes_and_rea0/workspace/tests/trial/local-environment/tests/trial/local-environment/runtime-logs/artifacts/answer.txt is outside the local run directory.
+__ test_local_artifact_parent_paths_publish_and_collect_step_snapshots[None] ___
+tests/test_harbor_local_environment.py:176: in test_local_artifact_parent_paths_publish_and_collect_step_snapshots
+    asyncio.run(exercise())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_harbor_local_environment.py:161: in exercise
+    assert result.return_code == 0, result.stderr
+E   AssertionError: bash: line 1: cd: /workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_artifact_parent_pat0/workspace/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_artifact_parent_pat0/workspace/tests/trial/local-environment/tests/trial/local-environment/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_artifact_parent_pat0/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_artifact_parent_pat0/workspace/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_artifact_parent_pat0/workspace/tests/trial/local-environment/tests/trial/local-environment/workspace/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_artifact_parent_pat0/workspace/tests/trial/local-environment/tests/trial/local-environment/runtime-logs: No such file or directory
+E     bash: line 1: /artifacts/computed.txt: No such file or directory
+E     cat: /workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_artifact_parent_pat0/workspace/tests/trial/local-environment/runtime-logs/artifacts/relative.txt: No such file or directory
+E     cat: /workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_artifact_parent_pat0/workspace/tests/trial/local-environment/runtime-logs/artifacts/computed.txt: No such file or directory
+E     
+E   assert 1 == 0
+E    +  where 1 = ExecResult(stdout='first-answer', stderr='bash: line 1: cd: /workspace/scratch/bca8d20cf45d/systems_new/test-temp/skil...rkspace/tests/trial/local-environment/runtime-logs/artifacts/computed.txt: No such file or directory\n', return_code=1).return_code
+------------------------------ Captured log call -------------------------------
+INFO     harbor.utils.logger.harbor.environments.base:local_environment.py:645 local mode isolation: advisory-only (sandbox disabled by configuration (trusted local mode))
+WARNING  harbor.utils.logger.harbor.environments.base:local_environment.py:647 local mode is NOT kernel-sandboxed; advisory guardrails only: sandbox disabled by configuration (trusted local mode)
+_ test_local_artifact_parent_paths_publish_and_collect_step_snapshots[logs/artifacts] _
+tests/test_harbor_local_environment.py:176: in test_local_artifact_parent_paths_publish_and_collect_step_snapshots
+    asyncio.run(exercise())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_harbor_local_environment.py:161: in exercise
+    assert result.return_code == 0, result.stderr
+E   AssertionError: bash: line 1: cd: /workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_artifact_parent_pat1/workspace/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_artifact_parent_pat1/workspace/tests/trial/local-environment/tests/trial/local-environment/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_artifact_parent_pat1/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_artifact_parent_pat1/workspace/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_artifact_parent_pat1/workspace/tests/trial/local-environment/tests/trial/local-environment/workspace/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_artifact_parent_pat1/workspace/tests/trial/local-environment/tests/trial/local-environment/runtime-logs: No such file or directory
+E     bash: line 1: /artifacts/computed.txt: No such file or directory
+E     cat: /workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_artifact_parent_pat1/workspace/tests/trial/local-environment/runtime-logs/artifacts/relative.txt: No such file or directory
+E     cat: /workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_artifact_parent_pat1/workspace/tests/trial/local-environment/runtime-logs/artifacts/computed.txt: No such file or directory
+E     
+E   assert 1 == 0
+E    +  where 1 = ExecResult(stdout='first-answer', stderr='bash: line 1: cd: /workspace/scratch/bca8d20cf45d/systems_new/test-temp/skil...rkspace/tests/trial/local-environment/runtime-logs/artifacts/computed.txt: No such file or directory\n', return_code=1).return_code
+------------------------------ Captured log call -------------------------------
+INFO     harbor.utils.logger.harbor.environments.base:local_environment.py:645 local mode isolation: advisory-only (sandbox disabled by configuration (trusted local mode))
+WARNING  harbor.utils.logger.harbor.environments.base:local_environment.py:647 local mode is NOT kernel-sandboxed; advisory guardrails only: sandbox disabled by configuration (trusted local mode)
+_______ test_shell_paths_are_mapped_once_with_overlapping_roots[False-] ________
+tests/test_harbor_local_environment.py:438: in test_shell_paths_are_mapped_once_with_overlapping_roots
+    assert result.stdout.splitlines() == [str(local / "answer.txt") for _, local in mappings]
+E   assert ['/workspace/...e/answer.txt'] == ['/workspace/...e/answer.txt']
+E     
+E     At index 0 diff: '/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_shell_paths_are_mapped_on0/workspace/tests/quote \' " $ `/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_shell_paths_are_mapped_on0/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_shell_paths_are_mapped_on0/workspace/tests/quote \' " $ `/workspace/tests/quote \' " $ `/logs/answer.txt' != '/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_shell_paths_are_mapped_on...
+E     
+E     ...Full output truncated (2 lines hidden), use '-vv' to show
+_______ test_shell_paths_are_mapped_once_with_overlapping_roots[False-'] _______
+tests/test_harbor_local_environment.py:438: in test_shell_paths_are_mapped_once_with_overlapping_roots
+    assert result.stdout.splitlines() == [str(local / "answer.txt") for _, local in mappings]
+E   assert ['/workspace/...e/answer.txt'] == ['/workspace/...e/answer.txt']
+E     
+E     At index 0 diff: '/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_shell_paths_are_mapped_on1/workspace/tests/quote \' " $ `/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_shell_paths_are_mapped_on1/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_shell_paths_are_mapped_on1/workspace/tests/quote \' " $ `/workspace/tests/quote \' " $ `/logs/answer.txt' != '/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_shell_paths_are_mapped_on...
+E     
+E     ...Full output truncated (2 lines hidden), use '-vv' to show
+_______ test_shell_paths_are_mapped_once_with_overlapping_roots[False-"] _______
+tests/test_harbor_local_environment.py:438: in test_shell_paths_are_mapped_once_with_overlapping_roots
+    assert result.stdout.splitlines() == [str(local / "answer.txt") for _, local in mappings]
+E   assert ['/workspace/...e/answer.txt'] == ['/workspace/...e/answer.txt']
+E     
+E     At index 0 diff: '/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_shell_paths_are_mapped_on2/workspace/tests/quote \' " $ `/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_shell_paths_are_mapped_on2/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_shell_paths_are_mapped_on2/workspace/tests/quote \' " $ `/workspace/tests/quote \' " $ `/logs/answer.txt' != '/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_shell_paths_are_mapped_on...
+E     
+E     ...Full output truncated (2 lines hidden), use '-vv' to show
+____________ test_shell_paths_preserve_host_paths_and_adjacent_text ____________
+tests/test_harbor_local_environment.py:463: in test_shell_paths_preserve_host_paths_and_adjacent_text
+    assert result.stdout.splitlines() == operands
+E   AssertionError: assert ['/workspace/...wer.txt', ...] == ['/workspace/...wer.txt', ...]
+E     
+E     At index 0 diff: '/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_shell_paths_preserve_host0/workspace/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_shell_paths_preserve_host0/workspace/tests/trial/local-environment/tests/trial/local-environment/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_shell_paths_preserve_host0/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_shell_paths_preserve_host0/workspace/workspace/scratch/bca8d...
+E     
+E     ...Full output truncated (2 lines hidden), use '-vv' to show
+_ test_real_contained_exclusion_download_preserves_contents_and_destination[direct-exclude0-expected0] _
+tests/test_harbor_local_environment.py:617: in test_real_contained_exclusion_download_preserves_contents_and_destination
+    asyncio.run(exercise())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_harbor_local_environment.py:608: in exercise
+    assert _contained_transfer_files(target) == {
+E   AssertionError: assert {'keep.txt': ...ted output\n'} == {'line\nbreak...ename\n', ...}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'keep.txt': b'stale selected output\n'} != {'keep.txt': b'root contents\n'}
+E     Right contains 6 more items:
+E     {'--literal.txt': b'literal leading dash\n',
+E      'blob.bin': b'\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f'...
+E     
+E     ...Full output truncated (16 lines hidden), use '-vv' to show
+------------------------------ Captured log call -------------------------------
+INFO     harbor.utils.logger.harbor.environments.base:local_environment.py:645 local mode isolation: advisory-only (sandbox disabled by configuration (trusted local mode))
+WARNING  harbor.utils.logger.harbor.environments.base:local_environment.py:647 local mode is NOT kernel-sandboxed; advisory guardrails only: sandbox disabled by configuration (trusted local mode)
+_ test_real_contained_exclusion_download_preserves_contents_and_destination[direct-exclude1-expected1] _
+tests/test_harbor_local_environment.py:617: in test_real_contained_exclusion_download_preserves_contents_and_destination
+    asyncio.run(exercise())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_harbor_local_environment.py:608: in exercise
+    assert _contained_transfer_files(target) == {
+E   AssertionError: assert {'keep.txt': ...ted output\n'} == {'line\nbreak...ename\n', ...}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'keep.txt': b'stale selected output\n'} != {'keep.txt': b'root contents\n'}
+E     Right contains 6 more items:
+E     {'--literal.txt': b'literal leading dash\n',
+E      'blob.bin': b'\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f'...
+E     
+E     ...Full output truncated (16 lines hidden), use '-vv' to show
+------------------------------ Captured log call -------------------------------
+INFO     harbor.utils.logger.harbor.environments.base:local_environment.py:645 local mode isolation: advisory-only (sandbox disabled by configuration (trusted local mode))
+WARNING  harbor.utils.logger.harbor.environments.base:local_environment.py:647 local mode is NOT kernel-sandboxed; advisory guardrails only: sandbox disabled by configuration (trusted local mode)
+_ test_real_contained_exclusion_download_preserves_contents_and_destination[main-service-exclude0-expected0] _
+tests/test_harbor_local_environment.py:617: in test_real_contained_exclusion_download_preserves_contents_and_destination
+    asyncio.run(exercise())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_harbor_local_environment.py:608: in exercise
+    assert _contained_transfer_files(target) == {
+E   AssertionError: assert {'keep.txt': ...ted output\n'} == {'line\nbreak...ename\n', ...}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'keep.txt': b'stale selected output\n'} != {'keep.txt': b'root contents\n'}
+E     Right contains 6 more items:
+E     {'--literal.txt': b'literal leading dash\n',
+E      'blob.bin': b'\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f'...
+E     
+E     ...Full output truncated (16 lines hidden), use '-vv' to show
+------------------------------ Captured log call -------------------------------
+INFO     harbor.utils.logger.harbor.environments.base:local_environment.py:645 local mode isolation: advisory-only (sandbox disabled by configuration (trusted local mode))
+WARNING  harbor.utils.logger.harbor.environments.base:local_environment.py:647 local mode is NOT kernel-sandboxed; advisory guardrails only: sandbox disabled by configuration (trusted local mode)
+_ test_real_contained_exclusion_download_preserves_contents_and_destination[main-service-exclude1-expected1] _
+tests/test_harbor_local_environment.py:617: in test_real_contained_exclusion_download_preserves_contents_and_destination
+    asyncio.run(exercise())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_harbor_local_environment.py:608: in exercise
+    assert _contained_transfer_files(target) == {
+E   AssertionError: assert {'keep.txt': ...ted output\n'} == {'line\nbreak...ename\n', ...}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'keep.txt': b'stale selected output\n'} != {'keep.txt': b'root contents\n'}
+E     Right contains 6 more items:
+E     {'--literal.txt': b'literal leading dash\n',
+E      'blob.bin': b'\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f'...
+E     
+E     ...Full output truncated (16 lines hidden), use '-vv' to show
+------------------------------ Captured log call -------------------------------
+INFO     harbor.utils.logger.harbor.environments.base:local_environment.py:645 local mode isolation: advisory-only (sandbox disabled by configuration (trusted local mode))
+WARNING  harbor.utils.logger.harbor.environments.base:local_environment.py:647 local mode is NOT kernel-sandboxed; advisory guardrails only: sandbox disabled by configuration (trusted local mode)
+_ test_real_contained_filtered_download_preserves_literal_names_and_source[include-exclude-protect] _
+tests/test_harbor_local_environment.py:668: in test_real_contained_filtered_download_preserves_literal_names_and_source
+    asyncio.run(exercise())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_harbor_local_environment.py:640: in exercise
+    await environment.download_dir_filtered(
+../SkillEvaluator-baseline/src/skillevaluator/tier3/harbor/local_environment.py:904: in download_dir_filtered
+    await self._download_local_directory(
+../SkillEvaluator-baseline/src/skillevaluator/tier3/harbor/local_environment.py:992: in _download_local_directory
+    raise RuntimeError(f"Failed to pack local directory transfer (exit code {result.return_code})")
+E   RuntimeError: Failed to pack local directory transfer (exit code 2)
+------------------------------ Captured log call -------------------------------
+INFO     harbor.utils.logger.harbor.environments.base:local_environment.py:645 local mode isolation: advisory-only (sandbox disabled by configuration (trusted local mode))
+WARNING  harbor.utils.logger.harbor.environments.base:local_environment.py:647 local mode is NOT kernel-sandboxed; advisory guardrails only: sandbox disabled by configuration (trusted local mode)
+_ test_contained_transfer_linked_destination_failure_cleans_staging_and_preserves_output[symlink-download_dir_with_exclusions] _
+tests/test_harbor_local_environment.py:916: in test_contained_transfer_linked_destination_failure_cleans_staging_and_preserves_output
+    asyncio.run(exercise())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_harbor_local_environment.py:912: in exercise
+    assert set(environment._root.rglob("*")) == before
+E   AssertionError: assert {PosixPath('/....codex'), ...} == {PosixPath('/....codex'), ...}
+E     
+E     Extra items in the left set:
+E     PosixPath('/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_contained_transfer_linked0/workspace/tests/trial/local-environment/workspace/scratch/bca8d20cf45d')
+E     PosixPath('/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_contained_transfer_lin...mp/skill-path-final-baseline/test_contained_transfer_linked0/workspace/tests/trial/local-environment/workspace/export')
+E     PosixPath('/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_contained_transfe...
+E     
+E     ...Full output truncated (11 lines hidden), use '-vv' to show
+------------------------------ Captured log call -------------------------------
+INFO     harbor.utils.logger.harbor.environments.base:local_environment.py:645 local mode isolation: advisory-only (sandbox disabled by configuration (trusted local mode))
+WARNING  harbor.utils.logger.harbor.environments.base:local_environment.py:647 local mode is NOT kernel-sandboxed; advisory guardrails only: sandbox disabled by configuration (trusted local mode)
+_ test_contained_transfer_linked_destination_failure_cleans_staging_and_preserves_output[symlink-download_dir_filtered] _
+tests/test_harbor_local_environment.py:916: in test_contained_transfer_linked_destination_failure_cleans_staging_and_preserves_output
+    asyncio.run(exercise())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_harbor_local_environment.py:906: in exercise
+    await getattr(environment, method)(source_dir="/workspace/export", target_dir=target, **options)
+../SkillEvaluator-baseline/src/skillevaluator/tier3/harbor/local_environment.py:904: in download_dir_filtered
+    await self._download_local_directory(
+../SkillEvaluator-baseline/src/skillevaluator/tier3/harbor/local_environment.py:992: in _download_local_directory
+    raise RuntimeError(f"Failed to pack local directory transfer (exit code {result.return_code})")
+E   RuntimeError: Failed to pack local directory transfer (exit code 2)
+------------------------------ Captured log call -------------------------------
+INFO     harbor.utils.logger.harbor.environments.base:local_environment.py:645 local mode isolation: advisory-only (sandbox disabled by configuration (trusted local mode))
+WARNING  harbor.utils.logger.harbor.environments.base:local_environment.py:647 local mode is NOT kernel-sandboxed; advisory guardrails only: sandbox disabled by configuration (trusted local mode)
+_____ test_local_stream_redacts_known_secret_patterns_across_reader_chunks _____
+tests/test_harbor_local_mode.py:2291: in test_local_stream_redacts_known_secret_patterns_across_reader_chunks
+    assert "task-granularity" in callback_stderr
+E   AssertionError: assert 'task-granularity' in 'bash: line 1: /workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-final-baseline/test_local_stream_redac...al-environment/workspace/scratch/bca8d20cf45d/systems_new/SkillEvaluator/.venv/bin/python: No such file or directory\n'
+------------------------------ Captured log call -------------------------------
+INFO     harbor.utils.logger.harbor.environments.base:local_environment.py:645 local mode isolation: advisory-only (sandbox disabled by configuration (trusted local mode))
+WARNING  harbor.utils.logger.harbor.environments.base:local_environment.py:647 local mode is NOT kernel-sandboxed; advisory guardrails only: sandbox disabled by configuration (trusted local mode)
+=========================== short test summary info ============================
+FAILED tests/test_harbor_local_environment.py::test_harbor_collects_local_convention_artifacts_without_recursive_copy[None]
+FAILED tests/test_harbor_local_environment.py::test_harbor_collects_local_convention_artifacts_without_recursive_copy[logs/artifacts]
+FAILED tests/test_harbor_local_environment.py::test_local_exec_writes_and_reads_logical_artifact_paths
+FAILED tests/test_harbor_local_environment.py::test_local_artifact_parent_paths_publish_and_collect_step_snapshots[None]
+FAILED tests/test_harbor_local_environment.py::test_local_artifact_parent_paths_publish_and_collect_step_snapshots[logs/artifacts]
+FAILED tests/test_harbor_local_environment.py::test_shell_paths_are_mapped_once_with_overlapping_roots[False-]
+FAILED tests/test_harbor_local_environment.py::test_shell_paths_are_mapped_once_with_overlapping_roots[False-']
+FAILED tests/test_harbor_local_environment.py::test_shell_paths_are_mapped_once_with_overlapping_roots[False-"]
+FAILED tests/test_harbor_local_environment.py::test_shell_paths_preserve_host_paths_and_adjacent_text
+FAILED tests/test_harbor_local_environment.py::test_real_contained_exclusion_download_preserves_contents_and_destination[direct-exclude0-expected0]
+FAILED tests/test_harbor_local_environment.py::test_real_contained_exclusion_download_preserves_contents_and_destination[direct-exclude1-expected1]
+FAILED tests/test_harbor_local_environment.py::test_real_contained_exclusion_download_preserves_contents_and_destination[main-service-exclude0-expected0]
+FAILED tests/test_harbor_local_environment.py::test_real_contained_exclusion_download_preserves_contents_and_destination[main-service-exclude1-expected1]
+FAILED tests/test_harbor_local_environment.py::test_real_contained_filtered_download_preserves_literal_names_and_source[include-exclude-protect]
+FAILED tests/test_harbor_local_environment.py::test_contained_transfer_linked_destination_failure_cleans_staging_and_preserves_output[symlink-download_dir_with_exclusions]
+FAILED tests/test_harbor_local_environment.py::test_contained_transfer_linked_destination_failure_cleans_staging_and_preserves_output[symlink-download_dir_filtered]
+FAILED tests/test_harbor_local_mode.py::test_local_stream_redacts_known_secret_patterns_across_reader_chunks
+17 failed, 18 passed, 335 deselected in 3.27s

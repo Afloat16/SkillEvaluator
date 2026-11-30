@@ -1,0 +1,55 @@
+{
+  "source_commit": "a229fea72b7edb81e4b4fb2232f678705597178a",
+  "source_tree": "d865223b1f5548550e79b8cd9f9a71b61d712084",
+  "base_commit": "5333d8bd24c856536d3a58196d65b318403d917e",
+  "source_sha256": "4efc7c6ee1c67c2640b6579f86dde3046f7822ae1315a24dcb609090bf0eaa9e",
+  "validation": {
+    "final_focused": {
+      "passed": 35,
+      "baseline_failed": 17,
+      "baseline_passed": 18
+    },
+    "additional_real_subprocess_tests": {
+      "passed": 2,
+      "baseline_failed": 2
+    },
+    "lint": "passed",
+    "build": "passed",
+    "format": "passed",
+    "diff_check": "passed",
+    "size_guard": "G1-G5 passed",
+    "source_net_lines": 27,
+    "test_net_lines": 46,
+    "new_test_functions": 2,
+    "full_local_environment": {
+      "passed": 59,
+      "failed": 2,
+      "skipped": 2,
+      "integration_deselected": 4,
+      "baseline": "both remaining failures reproduced"
+    },
+    "earlier_broader_run": {
+      "revision_scope": "before final host cwd/interpreter preservation",
+      "passed": 488,
+      "failed": 413,
+      "skipped": 6,
+      "integration_deselected": 7,
+      "failures_by_category": {
+        "provenance_location_ValueError": 396,
+        "AssertionError": 11,
+        "transfer_RuntimeError": 4,
+        "FileNotFoundError": 2
+      },
+      "baseline_scope": "Representative provenance and Pi failures only; not all 413 were baseline-tested."
+    },
+    "full_repository_pass": false
+  },
+  "tests": {
+    "final_selection": "tests/test_harbor_local_environment.py tests/test_harbor_local_mode.py -k 'shell_path or collects_local_convention or artifact_parent_paths or logical_artifact_paths or contained_exclusion_download or contained_filtered_download or transfer_source or traversal or symlink or link_or_reparse or local_stream_redacts'",
+    "additional": [
+      "tests/test_harbor_local_mode.py::test_real_local_exec_redacts_merged_secrets_across_byte_and_line_boundaries",
+      "tests/test_harbor_local_mode.py::test_large_dense_short_secret_has_the_same_completed_outcome_with_callback"
+    ]
+  },
+  "record_packaging": "Existing session logs and exact focused commands. The driver is a syntax-checked wrapper of those commands; no new execution or full-suite success is asserted."
+}

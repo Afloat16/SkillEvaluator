@@ -1,0 +1,85 @@
+{
+  "source": "First broader run before the subsequent host cwd preservation update",
+  "total_classified": 413,
+  "counts": {
+    "AssertionError": 11,
+    "RuntimeError": 4,
+    "FileNotFoundError": 2,
+    "provenance-key-inside-outer-git-root": 396
+  },
+  "representative_errors": {
+    "AssertionError": [
+      {
+        "test": "test_real_contained_exclusion_download_preserves_contents_and_destination[direct-exclude0-expected0]",
+        "error": "AssertionError: assert {'keep.txt': ...ted output\\n'} == {'keep.txt': ...xfe\\xff', ...}"
+      },
+      {
+        "test": "test_real_contained_exclusion_download_preserves_contents_and_destination[direct-exclude1-expected1]",
+        "error": "AssertionError: assert {'keep.txt': ...ted output\\n'} == {'blob.bin': ...ename\\n', ...}"
+      },
+      {
+        "test": "test_real_contained_exclusion_download_preserves_contents_and_destination[main-service-exclude0-expected0]",
+        "error": "AssertionError: assert {'keep.txt': ...ted output\\n'} == {'keep.txt': ...xfe\\xff', ...}"
+      },
+      {
+        "test": "test_real_contained_exclusion_download_preserves_contents_and_destination[main-service-exclude1-expected1]",
+        "error": "AssertionError: assert {'keep.txt': ...ted output\\n'} == {'blob.bin': ...ename\\n', ...}"
+      },
+      {
+        "test": "test_every_directory_download_accepts_dotdot_paths_that_stay_inside_the_run_directory[excluded]",
+        "error": "AssertionError: assert {} == {'answer.txt'...: b'nested\\n'}"
+      }
+    ],
+    "RuntimeError": [
+      {
+        "test": "test_real_contained_filtered_download_preserves_literal_names_and_source[include-exclude-protect]",
+        "error": "RuntimeError: Failed to pack local directory transfer (exit code 2)"
+      },
+      {
+        "test": "test_every_directory_download_accepts_dotdot_paths_that_stay_inside_the_run_directory[filtered]",
+        "error": "RuntimeError: Failed to pack local directory transfer (exit code 2)"
+      },
+      {
+        "test": "test_contained_transfer_linked_destination_failure_cleans_staging_and_preserves_output[symlink-download_dir_filtered]",
+        "error": "RuntimeError: Failed to pack local directory transfer (exit code 2)"
+      },
+      {
+        "test": "test_contained_transfer_linked_destination_failure_cleans_staging_and_preserves_output[hardlink-download_dir_filtered]",
+        "error": "RuntimeError: Failed to pack local directory transfer (exit code 2)"
+      }
+    ],
+    "FileNotFoundError": [
+      {
+        "test": "test_contained_transfer_refuses_outside_source_before_destination_or_staging_mutation[absolute-download_dir_with_exclusions]",
+        "error": "FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-related/test_contained_transfer_refuse0/workspace/tests/trial/local-environment/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-related/test_contained_transfer_refuse0/outside-source'"
+      },
+      {
+        "test": "test_contained_transfer_refuses_outside_source_before_destination_or_staging_mutation[absolute-download_dir_filtered]",
+        "error": "FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-related/test_contained_transfer_refuse1/workspace/tests/trial/local-environment/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-related/test_contained_transfer_refuse1/outside-source'"
+      }
+    ],
+    "provenance-key-inside-outer-git-root": [
+      {
+        "test": "test_generated_tasks_apply_per_entry_input_isolation",
+        "error": "ValueError: Output provenance key must be outside evaluated and generated trees: /workspace/scratch/bca8d20cf45d"
+      },
+      {
+        "test": "test_generation_uses_one_private_evals_snapshot",
+        "error": "ValueError: Output provenance key must be outside evaluated and generated trees: /workspace/scratch/bca8d20cf45d"
+      },
+      {
+        "test": "test_private_evals_snapshot_ignores_results_through_platform_root_aliases[results]",
+        "error": "ValueError: Output provenance key must be outside evaluated and generated trees: /workspace/scratch/bca8d20cf45d"
+      },
+      {
+        "test": "test_private_evals_snapshot_ignores_results_through_platform_root_aliases[Results]",
+        "error": "ValueError: Output provenance key must be outside evaluated and generated trees: /workspace/scratch/bca8d20cf45d"
+      },
+      {
+        "test": "test_generated_task_copies_explicit_ref_without_shared_files_directory[]",
+        "error": "ValueError: Output provenance key must be outside evaluated and generated trees: /workspace/scratch/bca8d20cf45d"
+      }
+    ]
+  },
+  "baseline_scope": "Representative comparisons only; not all failures were rerun against baseline."
+}

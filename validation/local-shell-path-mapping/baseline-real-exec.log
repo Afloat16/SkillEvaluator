@@ -1,0 +1,23 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_real_local_exec_redacts_merged_secrets_across_byte_and_line_boundaries __
+tests/test_harbor_local_mode.py:2177: in test_real_local_exec_redacts_merged_secrets_across_byte_and_line_boundaries
+    assert "unicode-snowman-☃" in callback_stderr
+E   AssertionError: assert 'unicode-snowman-☃' in 'bash: line 1: /workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-exec-baseline/test_real_local_exec_red...al-environment/workspace/scratch/bca8d20cf45d/systems_new/SkillEvaluator/.venv/bin/python: No such file or directory\n'
+------------------------------ Captured log call -------------------------------
+INFO     harbor.utils.logger.harbor.environments.base:local_environment.py:645 local mode isolation: advisory-only (sandbox disabled by configuration (trusted local mode))
+WARNING  harbor.utils.logger.harbor.environments.base:local_environment.py:647 local mode is NOT kernel-sandboxed; advisory guardrails only: sandbox disabled by configuration (trusted local mode)
+__ test_large_dense_short_secret_has_the_same_completed_outcome_with_callback __
+tests/test_harbor_local_mode.py:3221: in test_large_dense_short_secret_has_the_same_completed_outcome_with_callback
+    assert without_callback.return_code == with_callback.return_code == 0
+E   AssertionError: assert 127 == 0
+E    +  where 127 = ExecResult(stdout='', stderr='bash: line 1: /workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-e␟ec-base...kspace/scratch/bca8d20cf45d/systems_new/SkillEvaluator/.venv/bin/python: No such file or directory\n', return_code=127).return_code
+------------------------------ Captured log call -------------------------------
+INFO     harbor.utils.logger.harbor.environments.base:local_environment.py:645 local mode isolation: advisory-only (sandbox disabled by configuration (trusted local mode))
+WARNING  harbor.utils.logger.harbor.environments.base:local_environment.py:647 local mode is NOT kernel-sandboxed; advisory guardrails only: sandbox disabled by configuration (trusted local mode)
+INFO     harbor.utils.logger.harbor.environments.base:local_environment.py:645 local mode isolation: advisory-only (sandbox disabled by configuration (trusted local mode))
+WARNING  harbor.utils.logger.harbor.environments.base:local_environment.py:647 local mode is NOT kernel-sandboxed; advisory guardrails only: sandbox disabled by configuration (trusted local mode)
+=========================== short test summary info ============================
+FAILED tests/test_harbor_local_mode.py::test_real_local_exec_redacts_merged_secrets_across_byte_and_line_boundaries
+FAILED tests/test_harbor_local_mode.py::test_large_dense_short_secret_has_the_same_completed_outcome_with_callback
+2 failed in 2.62s

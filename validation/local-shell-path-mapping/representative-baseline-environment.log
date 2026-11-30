@@ -1,0 +1,31 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____________ test_generated_tasks_apply_per_entry_input_isolation _____________
+tests/test_harbor_input_staging.py:284: in test_generated_tasks_apply_per_entry_input_isolation
+    task_dirs = generate_harbor_tasks(skill, tmp_path / "generated")
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/skillevaluator/tier3/harbor/adapter.py:6788: in generate_harbor_tasks
+    return generate_harbor_tasks(
+src/skillevaluator/tier3/harbor/adapter.py:6824: in generate_harbor_tasks
+    validate_output_provenance_key_location(
+src/skillevaluator/tier3/harbor/adapter.py:457: in validate_output_provenance_key_location
+    validate_provenance_key_outside(protected_root)
+src/skillevaluator/tier3/output_provenance.py:558: in validate_provenance_key_outside
+    raise ValueError(f"Output provenance key must be outside evaluated and generated trees: {workspace_root}")
+E   ValueError: Output provenance key must be outside evaluated and generated trees: /workspace/scratch/bca8d20cf45d
+______ test_local_task_text_survives_the_environments_final_path_rewrite _______
+tests/test_pi_agent.py:467: in test_local_task_text_survives_the_environments_final_path_rewrite
+    assert instruction not in command and "/workspace" not in command
+E   assert ('Quote the l... the answer.' not in 'pi_instruct...agent/pi.txt'
+E     
+E     'Quote the literal ...txt\nin the answer.' is contained here:
+E       gent/pi.txt and '/workspace' not in 'pi_instruct...agent/pi.txt'
+E     
+E     '/workspace' is contained here:
+E       GENT_DIR=/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-env-baseline/test_local_task_text_survives_0/trial/local-environment/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-env-baseline/test_local_task_text_survives_0/trial/agent/pi-agent pi --print "$pi_instruction_679873684f204afa82bb20638bad6ba2" 2>&1 </dev/null | tee /workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-env-baseline/test_local_task_text_survives_0/trial/local-environment/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-env-...
+E     
+E     ...Full output truncated (2 lines hidden), use '-vv' to show)
+=========================== short test summary info ============================
+FAILED tests/test_harbor_input_staging.py::test_generated_tasks_apply_per_entry_input_isolation
+FAILED tests/test_pi_agent.py::test_local_task_text_survives_the_environments_final_path_rewrite
+2 failed in 2.08s

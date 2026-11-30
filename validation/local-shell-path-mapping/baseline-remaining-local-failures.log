@@ -1,0 +1,68 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_contained_transfer_refuses_outside_source_before_destination_or_staging_mutation[absolute-download_dir_with_exclusions] _
+tests/test_harbor_local_environment.py:756: in test_contained_transfer_refuses_outside_source_before_destination_or_staging_mutation
+    asyncio.run(exercise())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_harbor_local_environment.py:748: in exercise
+    await getattr(environment, method)(source_dir=source, target_dir=target, **options)
+../SkillEvaluator-baseline/src/skillevaluator/tier3/harbor/local_environment.py:876: in download_dir_with_exclusions
+    await super().download_dir_with_exclusions(source_dir=source_dir, target_dir=target_dir, exclude=exclude)
+../SkillEvaluator/.venv/lib/python3.13/site-packages/harbor/environments/base.py:1172: in download_dir_with_exclusions
+    await self._download_dir_with_exclusions_impl(
+../SkillEvaluator-baseline/src/skillevaluator/tier3/harbor/local_environment.py:890: in _download_dir_with_exclusions_impl
+    await self._download_local_directory(
+../SkillEvaluator-baseline/src/skillevaluator/tier3/harbor/local_environment.py:931: in _download_local_directory
+    source_metadata = source.lstat()
+                      ^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_abc.py:437: in lstat
+    return self.stat(follow_symlinks=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_local.py:517: in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-residual-baseline/test_contained_transfer_refuse0/workspace/tests/trial/local-environment/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-residual-baseline/test_contained_transfer_refuse0/outside-source'
+------------------------------ Captured log call -------------------------------
+INFO     harbor.utils.logger.harbor.environments.base:local_environment.py:645 local mode isolation: advisory-only (sandbox disabled by configuration (trusted local mode))
+WARNING  harbor.utils.logger.harbor.environments.base:local_environment.py:647 local mode is NOT kernel-sandboxed; advisory guardrails only: sandbox disabled by configuration (trusted local mode)
+_ test_contained_transfer_refuses_outside_source_before_destination_or_staging_mutation[absolute-download_dir_filtered] _
+tests/test_harbor_local_environment.py:756: in test_contained_transfer_refuses_outside_source_before_destination_or_staging_mutation
+    asyncio.run(exercise())
+/usr/lib/python3.13/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/test_harbor_local_environment.py:748: in exercise
+    await getattr(environment, method)(source_dir=source, target_dir=target, **options)
+../SkillEvaluator-baseline/src/skillevaluator/tier3/harbor/local_environment.py:904: in download_dir_filtered
+    await self._download_local_directory(
+../SkillEvaluator-baseline/src/skillevaluator/tier3/harbor/local_environment.py:931: in _download_local_directory
+    source_metadata = source.lstat()
+                      ^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_abc.py:437: in lstat
+    return self.stat(follow_symlinks=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.13/pathlib/_local.py:517: in stat
+    return os.stat(self, follow_symlinks=follow_symlinks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-residual-baseline/test_contained_transfer_refuse1/workspace/tests/trial/local-environment/workspace/scratch/bca8d20cf45d/systems_new/test-temp/skill-path-residual-baseline/test_contained_transfer_refuse1/outside-source'
+------------------------------ Captured log call -------------------------------
+INFO     harbor.utils.logger.harbor.environments.base:local_environment.py:645 local mode isolation: advisory-only (sandbox disabled by configuration (trusted local mode))
+WARNING  harbor.utils.logger.harbor.environments.base:local_environment.py:647 local mode is NOT kernel-sandboxed; advisory guardrails only: sandbox disabled by configuration (trusted local mode)
+=========================== short test summary info ============================
+FAILED tests/test_harbor_local_environment.py::test_contained_transfer_refuses_outside_source_before_destination_or_staging_mutation[absolute-download_dir_with_exclusions]
+FAILED tests/test_harbor_local_environment.py::test_contained_transfer_refuses_outside_source_before_destination_or_staging_mutation[absolute-download_dir_filtered]
+2 failed, 65 deselected in 1.16s
