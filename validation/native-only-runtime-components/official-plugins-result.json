@@ -1,0 +1,68 @@
+{
+  "upstream_base": "5333d8bd24c856536d3a58196d65b318403d917e",
+  "official_plugins_revision": "0fbfda5a91f4adc311daca25acc99132f40f0b6e",
+  "scope": "Real official plugin inventory/preparation/staging and SessionStart shell execution; no live agent evaluation.",
+  "records": [
+    {
+      "plugin": "explanatory-output-style",
+      "source_url": "https://github.com/anthropics/claude-plugins-official/tree/0fbfda5a91f4adc311daca25acc99132f40f0b6e/plugins/explanatory-output-style",
+      "native_component_types": [
+        "hook"
+      ],
+      "portable_runnable": false,
+      "baseline": {
+        "type": "PluginLoadError",
+        "message": "plugin has no runnable skill, rule, MCP server, or text component",
+        "engine_reached": false
+      },
+      "staged_manifest": {
+        "name": "explanatory-output-style",
+        "description": "Adds educational insights about implementation choices and codebase patterns (mimics the deprecated Explanatory output style)",
+        "version": "1.0.1"
+      },
+      "native_agent": "skillevaluator.tier3.harbor.native_agents:NativeClaudeCode",
+      "hook_output_preserved": true,
+      "hook_event": "SessionStart",
+      "census": [
+        {
+          "hook_id": "hooks/hooks.json#SessionStart[0].hooks[0]",
+          "event": "SessionStart",
+          "exit_code": 0,
+          "started_at": "2026-11-30T01:46:43Z",
+          "duration_ms": 6
+        }
+      ],
+      "fixed": {
+        "status": "succeeded",
+        "engine_reached": true,
+        "source_unchanged": true
+      }
+    },
+    {
+      "plugin": "typescript-lsp",
+      "source_url": "https://github.com/anthropics/claude-plugins-official/tree/0fbfda5a91f4adc311daca25acc99132f40f0b6e/plugins/typescript-lsp",
+      "native_component_types": [
+        "lsp"
+      ],
+      "portable_runnable": false,
+      "baseline": {
+        "type": "PluginLoadError",
+        "message": "plugin has no runnable skill, rule, MCP server, or text component",
+        "engine_reached": false
+      },
+      "staged_manifest": {
+        "name": "typescript-lsp",
+        "description": "TypeScript/JavaScript language server for enhanced code intelligence",
+        "version": "1.0.0"
+      },
+      "native_agent": "skillevaluator.tier3.harbor.native_agents:NativeClaudeCode",
+      "lsp_configuration_preserved": true,
+      "staged_lsp_command": "typescript-language-server",
+      "fixed": {
+        "status": "succeeded",
+        "engine_reached": true,
+        "source_unchanged": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "source_commit": "a2eacd3f93e26ef017bf3acbfdbd43c6e77ae477",
+  "source_tree": "4a172e6187be37a02971b35e9ec0d9836c66a503",
+  "base_commit": "5333d8bd24c856536d3a58196d65b318403d917e",
+  "source_sha256": "7319e6af278a06972fafe0aac46e18edf40fb7629dc4345ba0cae6e57bef0092",
+  "verification": {
+    "focused_passed": 95,
+    "baseline_new_cli_regressions_failed": 2,
+    "official_source_revision": "0fbfda5a91f4adc311daca25acc99132f40f0b6e",
+    "official_plugins": [
+      "explanatory-output-style",
+      "typescript-lsp"
+    ],
+    "official_scope": "Real inventory, preparation, native staging, baseline selection, and SessionStart shell execution; no live model evaluation and no LSP launch.",
+    "lint": "passed",
+    "build": "passed",
+    "format": "passed",
+    "diff_check": "passed",
+    "size_guard": "G1-G5 passed",
+    "full_test": {
+      "selected": 46617,
+      "completion": "interrupted at 27%; exit 130",
+      "green": false,
+      "known_baseline_failure": "test_harbor_collects_local_convention_artifacts_without_recursive_copy[None]",
+      "additional_failures": "Not all classified; no full-suite success claim.",
+      "docker_available": false,
+      "reporting_socks_dependency_retest": "7 passed"
+    }
+  },
+  "record_packaging": "Existing session results; no full-suite rerun. Portable script only changes checkout/output paths and extracts the same pinned baseline module with git show. Its syntax was checked, but the repackaged invocation was not rerun.",
+  "focused_stdout": "The 95-test success was observed during the session; its raw stdout was not separately retained. The previously saved structured result is preserved here."
+}

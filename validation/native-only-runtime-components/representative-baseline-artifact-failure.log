@@ -1,0 +1,13 @@
+....F
+=================================== FAILURES ===================================
+_ test_harbor_collects_local_convention_artifacts_without_recursive_copy[None] _
+tests/test_harbor_local_environment.py:103: in test_harbor_collects_local_convention_artifacts_without_recursive_copy
+    assert entry.status == "ok"
+E   AssertionError: assert 'failed' == 'ok'
+E     
+E     - ok
+E     + failed
+=========================== short test summary info ============================
+FAILED tests/test_harbor_local_environment.py::test_harbor_collects_local_convention_artifacts_without_recursive_copy[None]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 4 passed, 4 deselected in 2.15s
