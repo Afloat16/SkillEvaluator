@@ -1,0 +1,36 @@
+{
+  "lane": "native",
+  "source_directory": "/workspace/scratch/bca8d20cf45d/systems_new/SkillEvaluator-native-refresh",
+  "original_source_sha": "a2eacd3f93e26ef017bf3acbfdbd43c6e77ae477",
+  "local_merge_sha": "4be7800abd5b79dc4998b49f71e98396d2d242e4",
+  "merged_tree": "f83ddb2a052e1f8a6fab349364acf3fa893d5765",
+  "parents": [
+    "a2eacd3f93e26ef017bf3acbfdbd43c6e77ae477",
+    "4b1143d4704bcb7983207c32c3ebfa667d0b3d96"
+  ],
+  "verified_base_sha": "4b1143d4704bcb7983207c32c3ebfa667d0b3d96",
+  "resolved_conflict_files": [
+    "CHANGELOG.md"
+  ],
+  "contribution_source_and_test_blobs_identical_to_original": {
+    "src/skillevaluator/tier3/plugin_execution.py": true,
+    "tests/cli/test_tier3_evaluate_plugin.py": true,
+    "tests/tier3/test_evaluate_bundle_native_offline.py": true,
+    "tests/tier3/test_plugin_prepare.py": true
+  },
+  "changed_files": [
+    "CHANGELOG.md",
+    "src/skillevaluator/tier3/plugin_execution.py",
+    "tests/cli/test_tier3_evaluate_plugin.py",
+    "tests/tier3/test_evaluate_bundle_native_offline.py",
+    "tests/tier3/test_plugin_prepare.py"
+  ],
+  "source_sha256": {
+    "CHANGELOG.md": "c0819885b3ee3460db4c016f2dde2df94a5fe4c6c7b83582882f5b1c7b5811aa",
+    "src/skillevaluator/tier3/plugin_execution.py": "7319e6af278a06972fafe0aac46e18edf40fb7629dc4345ba0cae6e57bef0092",
+    "tests/cli/test_tier3_evaluate_plugin.py": "db488bea68d59fc5509e13e9335f0aa80449aefe4ea6ad2b50590cf392a6a21b",
+    "tests/tier3/test_evaluate_bundle_native_offline.py": "5bde964d79af2fb61c4b7092a1608036a45ea6d777e1a031085e456194dba214",
+    "tests/tier3/test_plugin_prepare.py": "c340de0dd17827a082af2d9a1a1e51328b90d2a8dd31985b1fab2120eea091a3"
+  },
+  "signed_off_by": "Afloat <ShuffleMonkey@163.com>"
+}

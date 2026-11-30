@@ -1,0 +1,17 @@
+{
+  "README.md": "471666e02d1bb1e1187d92ce6f13947070a0ca909e1f1d21e7725e52369b7db8",
+  "build.log": "3e05c5b47d8a7d390957d3cefb279bee069d8346502620fc9a49e58d3310c335",
+  "core-focused.log": "2a5becffb7ea372a9c9d23f6186b174776cb264a803bd49e385c71a15fdd3036",
+  "focused.log": "1bd89feec32b36cc31a333d9c9b65e0397df125acc1e4baed989d7c4d77ecd57",
+  "lint.log": "dc1fbe947b36dd61b247ae424c95065963a1de0677957950b6d8c249574ebf5d",
+  "merge-manifest.json": "8c9a862dfc501aff85a0bb45e651ed88a2f54b29c4533e1c2d4f2fb32de5f6ce",
+  "official-native.log": "a7c3a8aee6e2932219998c175dc108c559579d28c90dac56c06ddf83c4d21e77",
+  "original-source-provenance.log": "d914886fda95bb0e76c627ebcd3f7eaada2ffb7c0d5cbd76de93c385ce04f5c9",
+  "publication.json": "088138355787a7c02a6a0ca1b92f28112e78426228baf8a9150dd1541826d971",
+  "size.log": "7a627871e6a1f4c5c8e4e25a4c851c2f3fb60e6a328bc0d96fa134b16a29fd9c",
+  "skill-baseline-plugin-execution.py": "105b424495036ae3d92bdcd0979980957aac9b7a3a6da1fb4ed52769fa09bd94",
+  "skill-official-native-repro.json": "a7c3a8aee6e2932219998c175dc108c559579d28c90dac56c06ddf83c4d21e77",
+  "skill-official-native-repro.py": "35f9702b1e963b3ade7c3bee2250fde03b3f6c45b220a8291e9c002b165d46b6",
+  "source.patch": "412368cfe2315660a2e75b7ea1983c9dcae2760914650247650d5e8c3f38bdf6",
+  "summary.json": "88c0ad2114dbbac8d4ec708958867d82de1a494a2cf95bb226291043419f021d"
+}

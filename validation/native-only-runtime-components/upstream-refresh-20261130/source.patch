@@ -1,0 +1,172 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index edf9827..0914484 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -133,6 +133,10 @@ All notable changes to SkillEvaluator are documented in this file.
+ 
+ ### Fixed
+ 
++- Native bundle evaluation accepts packages containing only hooks, LSP servers,
++  or supported settings when a selected native adapter can stage them. Packages
++  with no components supported by the selected loading mode still stop before
++  any trial.
+ - `quality-check` recognizes English, Russian, and Chinese vocabulary for
+   triggers, instructions, examples, error handling, expected headings, and
+   documentation for scripts, APIs, and resources. The packaged `quality_config`
+diff --git a/src/skillevaluator/tier3/plugin_execution.py b/src/skillevaluator/tier3/plugin_execution.py
+index 5f17003..a531036 100644
+--- a/src/skillevaluator/tier3/plugin_execution.py
++++ b/src/skillevaluator/tier3/plugin_execution.py
+@@ -429,15 +429,9 @@ def evaluate_prepared_plugin(
+ 
+     from skillevaluator.tier3.commands import parse_agents
+     from skillevaluator.tier3.plugin_evidence import EvidenceOptions, RuntimeEvidenceObserver
+-    from skillevaluator.tier3.plugin_native import apply_native_refusals, resolve_plugin_load
++    from skillevaluator.tier3.plugin_native import apply_native_refusals, native_component_types, resolve_plugin_load
+     from skillevaluator.tier3.plugin_prepare import bind_runtime_results, stage_wrapper_skill, wrapper_skill_name
+ 
+-    if not package.runnable:
+-        # Nothing was evaluated: INCOMPLETE with its recorded reasons, never a successful skip.
+-        reasons = "; ".join(package.incomplete_reasons)
+-        raise PluginLoadError(
+-            "plugin has no runnable skill, rule, MCP server, or text component" + (f" ({reasons})" if reasons else "")
+-        )
+     agents = parse_agents(options.agents)
+     if load != "wrapper" and not agents:
+         raise PluginLoadError("native plugin loading needs explicit agents")
+@@ -451,6 +445,19 @@ def evaluate_prepared_plugin(
+     decisions = apply_native_refusals(
+         load, resolve_plugin_load(load, agents, env_mode=options.env_mode), package.native_source
+     )
++    native_runnable = any(
++        decision.native
++        and (adapter := HARNESS_ADAPTERS.get(agent)) is not None
++        and native_component_types(adapter, package.native_source)
++        for agent, decision in decisions.items()
++    )
++    if not package.runnable and not native_runnable:
++        # Nothing was evaluated: INCOMPLETE with its recorded reasons, never a successful skip.
++        reasons = "; ".join(package.incomplete_reasons)
++        raise PluginLoadError(
++            "plugin has no runnable component for the selected loading mode and agents"
++            + (f" ({reasons})" if reasons else "")
++        )
+     results_dir = options.results_dir or package.native_source.plugin_root / "evals" / "results"
+     package = bind_runtime_results(package, results_dir)
+     temp = Path(tempfile.mkdtemp(prefix="skilleval-plugin-", dir=work_dir))
+diff --git a/tests/cli/test_tier3_evaluate_plugin.py b/tests/cli/test_tier3_evaluate_plugin.py
+index 1918e4c..46af750 100644
+--- a/tests/cli/test_tier3_evaluate_plugin.py
++++ b/tests/cli/test_tier3_evaluate_plugin.py
+@@ -489,7 +489,7 @@ def test_a_package_with_nothing_to_run_is_refused_with_its_reasons(tmp_path, mon
+     outcome = _invoke(str(bundle), "--results-dir", str(tmp_path / "results"))
+ 
+     assert outcome.exit_code == 1
+-    assert "no runnable skill, rule, MCP server, or text component" in outcome.output
++    assert "no runnable component for the selected loading mode and agents" in outcome.output
+ 
+ 
+ def _incomplete_bundle(root: Path) -> Path:
+diff --git a/tests/tier3/test_evaluate_bundle_native_offline.py b/tests/tier3/test_evaluate_bundle_native_offline.py
+index e0e881e..03c1835 100644
+--- a/tests/tier3/test_evaluate_bundle_native_offline.py
++++ b/tests/tier3/test_evaluate_bundle_native_offline.py
+@@ -185,6 +185,32 @@ def test_a_native_run_loads_the_bundle_in_the_with_arm_only_and_counts_the_hooks
+     assert "Hook census" in (run_dir / "tier3-benchmark.md").read_text(encoding="utf-8")
+ 
+ 
++@pytest.mark.parametrize("load", ["native", "auto"])
++def test_native_loading_runs_a_bundle_that_contains_only_hooks(tmp_path, monkeypatch, load):
++    bundle = _bundle(tmp_path)
++    (bundle / ".claude-plugin/plugin.json").write_text(json.dumps({"name": "acceptance"}), encoding="utf-8")
++    (bundle / "evals").mkdir()
++    (bundle / "evals/evals.json").write_text(
++        json.dumps([{"id": f"case-{index}", "prompt": f"Perform fixture task {index}."} for index in range(1, 6)]),
++        encoding="utf-8",
++    )
++    shutil.rmtree(bundle / "skills")
++    launches, agents = _native_engine(monkeypatch, tmp_path / "census")
++    results = tmp_path / "results"
++    digest = publication_source_digest(bundle)
++
++    outcome = _run(bundle, results, "--plugin-load", load)
++
++    assert outcome.exit_code == 0, outcome.output
++    assert {variant for variant, _tasks in launches} == {"with", "without"}
++    assert ":Native" in (agents["with"] or "") and ":Native" not in (agents["without"] or "")
++    assert publication_source_digest(bundle) == digest
++    census = {row[2]: row for row in _sections(_run_dir(results))["hook_census"]["rows"]}
++    assert census[PRE][4] == 2 * TRIALS
++    assert census[POST][4] == TRIALS
++    assert census[STOP][4] == 0
++
++
+ def test_hook_census_discloses_the_trial_scan_limit(tmp_path, monkeypatch):
+     bundle = _bundle(tmp_path)
+     _native_engine(monkeypatch, tmp_path / "census")
+diff --git a/tests/tier3/test_plugin_prepare.py b/tests/tier3/test_plugin_prepare.py
+index 596c323..dc1aa16 100644
+--- a/tests/tier3/test_plugin_prepare.py
++++ b/tests/tier3/test_plugin_prepare.py
+@@ -8,6 +8,7 @@ from __future__ import annotations
+ import json
+ import shutil
+ import subprocess
++from contextlib import nullcontext
+ from dataclasses import replace
+ from pathlib import Path
+ 
+@@ -121,6 +122,53 @@ def test_permission_bypass_hook_is_recorded_as_a_native_refusal(tmp_path: Path)
+     assert [kind for kind, _, _ in source.refusals] == ["hook"]
+ 
+ 
++@pytest.mark.parametrize(
++    ("component_file", "config", "applied"),
++    [
++        ("hooks/hooks.json", {"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "echo ready"}]}]}}, True),
++        (".lsp.json", {"python": {"command": "pylsp", "extensionToLanguage": {".py": "python"}}}, True),
++        ("settings.json", {"agent": "reviewer"}, True),
++        ("settings.json", {"env": {"IGNORED": "value"}}, False),
++    ],
++    ids=["hook", "lsp", "settings", "ignored-settings"],
++)
++@pytest.mark.parametrize(
++    ("load", "agent", "env_mode", "native"),
++    [
++        ("native", "claude-code", "docker", True),
++        ("auto", "claude-code", "docker", True),
++        ("wrapper", "claude-code", "docker", False),
++        ("native", "codex", "docker", False),
++        ("auto", "claude-code", "local", False),
++        ("auto", "hermes", "docker", False),
++    ],
++)
++def test_native_only_components_need_a_supporting_load_decision(
++    tmp_path: Path, component_file: str, config: dict, applied: bool, load: str, agent: str, env_mode: str, native: bool
++) -> None:
++    root = _tree(
++        tmp_path / "plugin",
++        {
++            ".claude-plugin/plugin.json": {"name": "demo"},
++            component_file: config,
++            "evals/evals.json": [{"id": "one", "prompt": "do it"}],
++        },
++    )
++    package = prepare_runtime_package(_inventory(root))
++    assert not package.runnable
++    expected = nullcontext() if native and applied else pytest.raises(PluginLoadError, match="no runnable component")
++    with expected:
++        outcome = evaluate_prepared_plugin(
++            package,
++            EvaluationOptions(skill_path=root, agents=agent, env_mode=env_mode),
++            work_dir=tmp_path,
++            load=load,
++            evals_source=root / "evals/evals.json",
++            evaluate=lambda _: {"execution_status": "succeeded"},
++        )
++        assert outcome.status == "succeeded"
++
++
+ SAME_SKILL = "github::owner/repo::skills::csv-loader"
+ SAME_RULE = "github::owner/repo::rules::style.md"
+ OTHER_SKILL = "github::other/lib::skills::csv-loader"

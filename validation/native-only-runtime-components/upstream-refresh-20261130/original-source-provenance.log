@@ -1,0 +1,144 @@
+FFFFFFFFF                                                                [100%]
+=================================== FAILURES ===================================
+_ test_a_native_run_loads_the_bundle_in_the_with_arm_only_and_counts_the_hooks_that_ran _
+tests/tier3/test_evaluate_bundle_native_offline.py:143: in test_a_native_run_loads_the_bundle_in_the_with_arm_only_and_counts_the_hooks_that_ran
+    assert outcome.exit_code == 0, outcome.output
+E   AssertionError: Tier 3 Evaluation: UNKNOWN
+E     ╭────────────────────────────────── Findings ──────────────────────────────────╮
+E     │                                                                              │
+E     │ Failures                                                                     │
+E     │   - Output provenance key must be outside evaluated and generated trees:     │
+E     │ /workspace/scratch/bca8d20cf45d                                              │
+E     │                                                                              │
+E     │                                                                              │
+E     ╰──────────────────────────────────────────────────────────────────────────────╯
+E     Bundle loading (requested: native):
+E       claude-code: native (claude-code-plugin-dir)
+E     
+E   assert 1 == 0
+E    +  where 1 = <Result SystemExit(1)>.exit_code
+______ test_native_loading_runs_a_bundle_that_contains_only_hooks[native] ______
+tests/tier3/test_evaluate_bundle_native_offline.py:204: in test_native_loading_runs_a_bundle_that_contains_only_hooks
+    assert outcome.exit_code == 0, outcome.output
+E   AssertionError: Tier 3 Evaluation: UNKNOWN
+E     ╭────────────────────────────────── Findings ──────────────────────────────────╮
+E     │                                                                              │
+E     │ Failures                                                                     │
+E     │   - Output provenance key must be outside evaluated and generated trees:     │
+E     │ /workspace/scratch/bca8d20cf45d                                              │
+E     │                                                                              │
+E     │                                                                              │
+E     ╰──────────────────────────────────────────────────────────────────────────────╯
+E     Bundle loading (requested: native):
+E       claude-code: native (claude-code-plugin-dir)
+E     
+E   assert 1 == 0
+E    +  where 1 = <Result SystemExit(1)>.exit_code
+_______ test_native_loading_runs_a_bundle_that_contains_only_hooks[auto] _______
+tests/tier3/test_evaluate_bundle_native_offline.py:204: in test_native_loading_runs_a_bundle_that_contains_only_hooks
+    assert outcome.exit_code == 0, outcome.output
+E   AssertionError: Tier 3 Evaluation: UNKNOWN
+E     ╭────────────────────────────────── Findings ──────────────────────────────────╮
+E     │                                                                              │
+E     │ Failures                                                                     │
+E     │   - Output provenance key must be outside evaluated and generated trees:     │
+E     │ /workspace/scratch/bca8d20cf45d                                              │
+E     │                                                                              │
+E     │                                                                              │
+E     ╰──────────────────────────────────────────────────────────────────────────────╯
+E     Bundle loading (requested: auto):
+E       claude-code: native (claude-code-plugin-dir)
+E     
+E   assert 1 == 0
+E    +  where 1 = <Result SystemExit(1)>.exit_code
+_______________ test_hook_census_discloses_the_trial_scan_limit ________________
+tests/tier3/test_evaluate_bundle_native_offline.py:222: in test_hook_census_discloses_the_trial_scan_limit
+    assert outcome.exit_code == 0, outcome.output
+E   AssertionError: Tier 3 Evaluation: UNKNOWN
+E     ╭────────────────────────────────── Findings ──────────────────────────────────╮
+E     │                                                                              │
+E     │ Failures                                                                     │
+E     │   - Output provenance key must be outside evaluated and generated trees:     │
+E     │ /workspace/scratch/bca8d20cf45d                                              │
+E     │                                                                              │
+E     │                                                                              │
+E     ╰──────────────────────────────────────────────────────────────────────────────╯
+E     Bundle loading (requested: native):
+E       claude-code: native (claude-code-plugin-dir)
+E     
+E   assert 1 == 0
+E    +  where 1 = <Result SystemExit(1)>.exit_code
+_____ test_long_hook_identifiers_link_staged_hooks_to_real_census_records ______
+tests/tier3/test_evaluate_bundle_native_offline.py:248: in test_long_hook_identifiers_link_staged_hooks_to_real_census_records
+    assert outcome.exit_code == 0, outcome.output
+E   AssertionError: Tier 3 Evaluation: UNKNOWN
+E     ╭────────────────────────────────── Findings ──────────────────────────────────╮
+E     │                                                                              │
+E     │ Failures                                                                     │
+E     │   - Output provenance key must be outside evaluated and generated trees:     │
+E     │ /workspace/scratch/bca8d20cf45d                                              │
+E     │                                                                              │
+E     │                                                                              │
+E     ╰──────────────────────────────────────────────────────────────────────────────╯
+E     Bundle loading (requested: native):
+E       claude-code: native (claude-code-plugin-dir)
+E     
+E   assert 1 == 0
+E    +  where 1 = <Result SystemExit(1)>.exit_code
+______ test_the_saved_run_replays_the_hook_census_in_every_report_format _______
+tests/tier3/test_evaluate_bundle_native_offline.py:259: in test_the_saved_run_replays_the_hook_census_in_every_report_format
+    assert _run(bundle, results, "--plugin-load", "native").exit_code == 0
+E   AssertionError: assert 1 == 0
+E    +  where 1 = <Result SystemExit(1)>.exit_code
+E    +    where <Result SystemExit(1)> = _run(PosixPath('/workspace/scratch/bca8d20cf45d/systems_new/skill-refresh-checks/native/original-source-pytest/test_the_saved_run_replays_the0/bundle'), PosixPath('/workspace/scratch/bca8d20cf45d/systems_new/skill-refresh-checks/native/original-source-pytest/test_the_saved_run_replays_the0/results'), '--plugin-load', 'native')
+_ test_a_wrapper_run_of_the_same_bundle_stages_no_hook_and_shows_no_hook_table _
+tests/tier3/test_evaluate_bundle_native_offline.py:297: in test_a_wrapper_run_of_the_same_bundle_stages_no_hook_and_shows_no_hook_table
+    assert outcome.exit_code == 0, outcome.output
+E   AssertionError: Tier 3 Evaluation: UNKNOWN
+E     ╭────────────────────────────────── Findings ──────────────────────────────────╮
+E     │                                                                              │
+E     │ Failures                                                                     │
+E     │   - Output provenance key must be outside evaluated and generated trees:     │
+E     │ /workspace/scratch/bca8d20cf45d                                              │
+E     │                                                                              │
+E     │                                                                              │
+E     ╰──────────────────────────────────────────────────────────────────────────────╯
+E     Bundle loading (requested: wrapper):
+E       claude-code: wrapper
+E     
+E   assert 1 == 0
+E    +  where 1 = <Result SystemExit(1)>.exit_code
+________ test_a_native_run_of_a_bundle_without_hooks_has_no_hook_table _________
+tests/tier3/test_evaluate_bundle_native_offline.py:319: in test_a_native_run_of_a_bundle_without_hooks_has_no_hook_table
+    assert outcome.exit_code == 0, outcome.output
+E   AssertionError: Tier 3 Evaluation: UNKNOWN
+E     ╭────────────────────────────────── Findings ──────────────────────────────────╮
+E     │                                                                              │
+E     │ Failures                                                                     │
+E     │   - Output provenance key must be outside evaluated and generated trees:     │
+E     │ /workspace/scratch/bca8d20cf45d                                              │
+E     │                                                                              │
+E     │                                                                              │
+E     ╰──────────────────────────────────────────────────────────────────────────────╯
+E     Bundle loading (requested: native):
+E       claude-code: native (claude-code-plugin-dir)
+E     
+E   assert 1 == 0
+E    +  where 1 = <Result SystemExit(1)>.exit_code
+_ test_a_native_run_whose_hooks_never_fire_lists_every_staged_hook_with_no_runs _
+tests/tier3/test_evaluate_bundle_native_offline.py:332: in test_a_native_run_whose_hooks_never_fire_lists_every_staged_hook_with_no_runs
+    assert _run(bundle, results, "--plugin-load", "native").exit_code == 0
+E   AssertionError: assert 1 == 0
+E    +  where 1 = <Result SystemExit(1)>.exit_code
+E    +    where <Result SystemExit(1)> = _run(PosixPath('/workspace/scratch/bca8d20cf45d/systems_new/skill-refresh-checks/native/original-source-pytest/test_a_native_run_whose_hooks_0/bundle'), PosixPath('/workspace/scratch/bca8d20cf45d/systems_new/skill-refresh-checks/native/original-source-pytest/test_a_native_run_whose_hooks_0/results'), '--plugin-load', 'native')
+=========================== short test summary info ============================
+FAILED tests/tier3/test_evaluate_bundle_native_offline.py::test_a_native_run_loads_the_bundle_in_the_with_arm_only_and_counts_the_hooks_that_ran
+FAILED tests/tier3/test_evaluate_bundle_native_offline.py::test_native_loading_runs_a_bundle_that_contains_only_hooks[native]
+FAILED tests/tier3/test_evaluate_bundle_native_offline.py::test_native_loading_runs_a_bundle_that_contains_only_hooks[auto]
+FAILED tests/tier3/test_evaluate_bundle_native_offline.py::test_hook_census_discloses_the_trial_scan_limit
+FAILED tests/tier3/test_evaluate_bundle_native_offline.py::test_long_hook_identifiers_link_staged_hooks_to_real_census_records
+FAILED tests/tier3/test_evaluate_bundle_native_offline.py::test_the_saved_run_replays_the_hook_census_in_every_report_format
+FAILED tests/tier3/test_evaluate_bundle_native_offline.py::test_a_wrapper_run_of_the_same_bundle_stages_no_hook_and_shows_no_hook_table
+FAILED tests/tier3/test_evaluate_bundle_native_offline.py::test_a_native_run_of_a_bundle_without_hooks_has_no_hook_table
+FAILED tests/tier3/test_evaluate_bundle_native_offline.py::test_a_native_run_whose_hooks_never_fire_lists_every_staged_hook_with_no_runs
+9 failed in 4.70s

@@ -1,0 +1,58 @@
+{
+  "recorded_at": "2026-11-30T07:44:23.229Z",
+  "repository": "NVIDIA/SkillEvaluator",
+  "fork": "Afloat16/SkillEvaluator",
+  "pr_number": 940,
+  "pr_url": "https://github.com/NVIDIA/SkillEvaluator/pull/940",
+  "original_source_sha": "a2eacd3f93e26ef017bf3acbfdbd43c6e77ae477",
+  "head_sha": "fcdf95245c285646b6be2f9f6342cce8ef76d334",
+  "head_url": "https://github.com/Afloat16/SkillEvaluator/commit/fcdf95245c285646b6be2f9f6342cce8ef76d334",
+  "verified_base_sha": "4b1143d4704bcb7983207c32c3ebfa667d0b3d96",
+  "source_tree": "f83ddb2a052e1f8a6fab349364acf3fa893d5765",
+  "source_branch": "fix/native-only-runtime-components-20261130b",
+  "ref_update": {
+    "expected_sha": "a2eacd3f93e26ef017bf3acbfdbd43c6e77ae477",
+    "force": false,
+    "success": true
+  },
+  "commit": {
+    "sha": "fcdf95245c285646b6be2f9f6342cce8ef76d334",
+    "node_id": "C_kwDOVxIx5NoAKGZjZGY5NTI0NWMyODU2NDZiNmJlMmY5ZjYzNDJjY2U4ZWY3NmQzMzQ",
+    "url": "https://api.github.com/repos/Afloat16/SkillEvaluator/git/commits/fcdf95245c285646b6be2f9f6342cce8ef76d334",
+    "html_url": "https://github.com/Afloat16/SkillEvaluator/commit/fcdf95245c285646b6be2f9f6342cce8ef76d334",
+    "author": {
+      "name": "Afloat",
+      "email": "ShuffleMonkey@163.com",
+      "date": "2026-11-30T07:43:02Z"
+    },
+    "committer": {
+      "name": "Afloat",
+      "email": "ShuffleMonkey@163.com",
+      "date": "2026-11-30T07:43:02Z"
+    },
+    "tree": {
+      "sha": "f83ddb2a052e1f8a6fab349364acf3fa893d5765",
+      "url": "https://api.github.com/repos/Afloat16/SkillEvaluator/git/trees/f83ddb2a052e1f8a6fab349364acf3fa893d5765"
+    },
+    "message": "Merge upstream main into native-only runtime component fix\n\nKeep both CHANGELOG entries; preserve the original contribution's source and tests.\n\nSigned-off-by: Afloat <ShuffleMonkey@163.com>",
+    "parents": [
+      {
+        "sha": "a2eacd3f93e26ef017bf3acbfdbd43c6e77ae477",
+        "url": "https://api.github.com/repos/Afloat16/SkillEvaluator/git/commits/a2eacd3f93e26ef017bf3acbfdbd43c6e77ae477",
+        "html_url": "https://github.com/Afloat16/SkillEvaluator/commit/a2eacd3f93e26ef017bf3acbfdbd43c6e77ae477"
+      },
+      {
+        "sha": "4b1143d4704bcb7983207c32c3ebfa667d0b3d96",
+        "url": "https://api.github.com/repos/Afloat16/SkillEvaluator/git/commits/4b1143d4704bcb7983207c32c3ebfa667d0b3d96",
+        "html_url": "https://github.com/Afloat16/SkillEvaluator/commit/4b1143d4704bcb7983207c32c3ebfa667d0b3d96"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  }
+}
