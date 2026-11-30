@@ -1,0 +1,39 @@
+{
+  "recorded_at": "2026-11-30T07:45:15.269547+00:00",
+  "repository": "NVIDIA/SkillEvaluator",
+  "pr_url": "https://github.com/NVIDIA/SkillEvaluator/pull/941",
+  "original_source_sha": "a229fea72b7edb81e4b4fb2232f678705597178a",
+  "head_sha": "78f224de85ff0ea9d503f860e3e3c5d2460e7440",
+  "head_url": "https://github.com/Afloat16/SkillEvaluator/commit/78f224de85ff0ea9d503f860e3e3c5d2460e7440",
+  "verified_base_sha": "4b1143d4704bcb7983207c32c3ebfa667d0b3d96",
+  "tree_sha": "33fcdaf545db976ff47582df91154a6b5e5c8dbd",
+  "change_scope": "Merge latest upstream main; retain both conflicting CHANGELOG entries. All contribution source and test blobs remain identical to the original contribution.",
+  "conflict_files": [
+    "CHANGELOG.md"
+  ],
+  "first_parent_preserved": true,
+  "force_push": false,
+  "tests": [
+    {
+      "name": "local path mapping, artifact transfer, security and real subprocess regressions",
+      "passed": 37,
+      "failed": 0,
+      "deselected": 333,
+      "exit_code": 0,
+      "seconds": 11.16,
+      "log": "focused.log"
+    }
+  ],
+  "gates": {
+    "make_lint": "passed",
+    "make_build": "passed; wheel and sdist produced",
+    "size_guard": "G1-G5 passed; report-only against current upstream",
+    "git_diff_check": "passed"
+  },
+  "full_suite_rerun": false,
+  "full_suite_claim": "No full-repository passing suite is claimed. Historical full-suite and environment limitations remain documented in the original evidence.",
+  "runtime": {
+    "python": "3.13.5",
+    "cpu_affinity": "2"
+  }
+}

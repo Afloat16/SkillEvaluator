@@ -1,0 +1,36 @@
+{
+  "lane": "paths",
+  "source_directory": "/workspace/scratch/bca8d20cf45d/systems_new/SkillEvaluator-paths-refresh",
+  "original_source_sha": "a229fea72b7edb81e4b4fb2232f678705597178a",
+  "local_merge_sha": "1688352ef7129e3218bd09163529622299e46e27",
+  "merged_tree": "33fcdaf545db976ff47582df91154a6b5e5c8dbd",
+  "parents": [
+    "a229fea72b7edb81e4b4fb2232f678705597178a",
+    "4b1143d4704bcb7983207c32c3ebfa667d0b3d96"
+  ],
+  "verified_base_sha": "4b1143d4704bcb7983207c32c3ebfa667d0b3d96",
+  "resolved_conflict_files": [
+    "CHANGELOG.md"
+  ],
+  "contribution_source_and_test_blobs_identical_to_original": {
+    "src/skillevaluator/tier3/harbor/local_environment.py": true,
+    "src/skillevaluator/tier3/harbor/local_runtime.py": true,
+    "tests/test_harbor_local_environment.py": true,
+    "tests/test_harbor_local_mode.py": true
+  },
+  "changed_files": [
+    "CHANGELOG.md",
+    "src/skillevaluator/tier3/harbor/local_environment.py",
+    "src/skillevaluator/tier3/harbor/local_runtime.py",
+    "tests/test_harbor_local_environment.py",
+    "tests/test_harbor_local_mode.py"
+  ],
+  "source_sha256": {
+    "CHANGELOG.md": "9895d6cdb031c8e97ea3fb4192cdbdf64fb619560df62fd24b1d849e514a5d15",
+    "src/skillevaluator/tier3/harbor/local_environment.py": "4efc7c6ee1c67c2640b6579f86dde3046f7822ae1315a24dcb609090bf0eaa9e",
+    "src/skillevaluator/tier3/harbor/local_runtime.py": "e6621f9201226c352af937fb5f3ee6e3e64a1d1bdd4d90b967bac243f1215a84",
+    "tests/test_harbor_local_environment.py": "8e1f584f944496d8c8b16c8630e0b5bd13d74ef744e99a4915158f0955ec7069",
+    "tests/test_harbor_local_mode.py": "356393c911c4291688f1756c118130053747556dcb7a7efe48bb13b007df8ca0"
+  },
+  "signed_off_by": "Afloat <ShuffleMonkey@163.com>"
+}

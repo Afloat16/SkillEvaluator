@@ -1,0 +1,18 @@
+### Pull request size (report-only), `fix` title
+
+- `src/`: +69 -42, net +27
+- `tests/`: +50 -4, net +46
+- `def test_` lines: +2 -0, net +2
+- New test files: none
+- New test functions: 2
+- New files under `src/`: none
+- Baseline files that grew: none
+- Added test lines against added source lines: 50 / 69
+
+- G1 fix line budget: ok
+- G2 fix extends existing tests: ok
+- G3 big files and test ratio: ok
+- G4 no large fixtures: ok
+- G5 fix adds no source file: ok
+
+See "Keeping Changes Small" in CONTRIBUTING.md; the `size-exception` label marks an agreed exception.
