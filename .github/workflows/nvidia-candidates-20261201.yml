@@ -1,0 +1,97 @@
+name: NVIDIA fixed-main candidate validation
+
+# Validation-only branch; do not add this workflow to any feature PR.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - validation/nvidia-batch-9747bc19
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    name: PR ${{ matrix.pr }} / Linux Python 3.12
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pr: 905
+            source: c0414f91fc9b8605cf6fdc35e1505a02ca247112
+            tree: 2b848768a82b53f88ba3915058abc5d3f1531b01
+          - pr: 907
+            source: 30178870513ed4b2bc4cb8c9d80d49cee70782bb
+            tree: 26f93eef4a416f1b16828b233ac05016d0f2a30a
+          - pr: 908
+            source: 73c60b9d655770d25cd1a37cc366113b843ea06e
+            tree: 49c82d8dd94118c2194a21f5b900c65c6cf832b4
+          - pr: 909
+            source: 8dd2bb2c0713dad368f986afab7e6d9d46de45e8
+            tree: 2ceb05c8ed66d43ca93a017b8f39ffa7c5066299
+          - pr: 910
+            source: f5ee3a77e2fe97d3bff5f30f658f0267e2756d2a
+            tree: 45888ec65c4306e107191cee17dd57f7b1b1fd80
+          - pr: 913
+            source: f6bf3c45c35f17b647d37c3776658f7b027a70db
+            tree: b21e6ea170b816bdfeac85e4ee7b6e7f5b3d5430
+          - pr: 914
+            source: 8a1e47c6d12f754673fbc50492f0a7243fad05e8
+            tree: e67bf2916768bd1a90cad92c68001a4222863779
+          - pr: 916
+            source: a473bdd0a30ce0978175a8841f23344b415ee4a8
+            tree: bda2a598416af0bae540828642a5eeec7b8293b5
+          - pr: 922
+            source: 0a0504673ab863982a15938b70478eb007f98a8a
+            tree: 0dde97869bcda96cf3e31513c8afc6ed85e735df
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          repository: Afloat16/SkillEvaluator
+          ref: ${{ matrix.source }}
+          persist-credentials: false
+
+      - name: Verify exact candidate
+        env:
+          EXPECTED_SOURCE: ${{ matrix.source }}
+          EXPECTED_TREE: ${{ matrix.tree }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$EXPECTED_TREE"
+          git diff --exit-code HEAD
+          printf 'SOURCE=%s TREE=%s\n' "$EXPECTED_SOURCE" "$EXPECTED_TREE"
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+
+      - uses: astral-sh/setup-uv@d31148d669074a8d0a63714ba94f3201e7020bc3
+        with:
+          version: '0.13.8'
+
+      - name: Install the complete locked environment
+        run: uv sync --all-extras --locked --python 3.12
+
+      - name: Lint
+        run: uv run --no-sync make lint
+
+      - name: Complete default test suite
+        env:
+          PYTEST_ADDOPTS: '-q -n auto'
+        run: uv run --no-sync make test
+
+      - name: Build wheel and sdist
+        run: uv run --no-sync make build
+
+      - name: Verify source remained unchanged
+        if: always()
+        env:
+          EXPECTED_SOURCE: ${{ matrix.source }}
+          EXPECTED_TREE: ${{ matrix.tree }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$EXPECTED_TREE"
+          git diff --exit-code HEAD
+          printf 'FINAL_SOURCE=%s TREE=%s\n' "$EXPECTED_SOURCE" "$EXPECTED_TREE"
