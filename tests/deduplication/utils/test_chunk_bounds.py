@@ -3,12 +3,15 @@
 """Bound embedding inputs without losing source identity or inventing duplicates."""
 
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
+from skillevaluator.deduplication.intra_skill import semantic_clustering
 from skillevaluator.deduplication.intra_skill.semantic_clustering import build_clusters
 from skillevaluator.deduplication.utils.chunker import ContentChunk, chunk_file
 from skillevaluator.deduplication.utils.skill_collector import CollectedFile
+from skillevaluator.embedding.client import SimilarityConfigError
 
 
 def collected(text, extension=".md"):
@@ -49,12 +52,17 @@ def test_split_python_signature_and_docstring_keep_the_containing_range():
     assert all((c.start_line, c.end_line) == (1, 7) for c in chunks)
 
 
-def test_sibling_pieces_do_not_create_duplicate_clusters():
+@pytest.mark.parametrize("threshold", [-1.0, 0.0, 0.8, 1.0])
+def test_sibling_pieces_do_not_create_duplicate_clusters(threshold):
     pieces = chunk_file(collected("reference " * 1500))
     for piece in pieces:
         piece.embedding = [1.0, 0.0]
     assert len(pieces) > 1
-    assert build_clusters(pieces) == []
+    with patch.object(
+        semantic_clustering, "unit_vector_similarity", wraps=semantic_clustering.unit_vector_similarity
+    ) as similarity:
+        assert build_clusters(pieces, threshold=threshold) == []
+    similarity.assert_not_called()
 
 
 def test_independent_copy_can_still_link_split_pieces():
@@ -62,13 +70,27 @@ def test_independent_copy_can_still_link_split_pieces():
     for piece in pieces:
         piece.embedding = [1.0, 0.0]
     copy = ContentChunk("copy.md", "reference", 1, 1, pieces[0].text, "markdown", embedding=[0.9, 0.1])
-    clusters = build_clusters([*pieces, copy])
+    with patch.object(
+        semantic_clustering, "unit_vector_similarity", wraps=semantic_clustering.unit_vector_similarity
+    ) as similarity:
+        clusters = build_clusters([*pieces, copy])
+    assert similarity.call_count == len(pieces)
     assert len(clusters) == 1
     assert clusters[0].cross_file
     assert clusters[0].max_similarity < 1.0
     assert len(clusters[0].members) == 2
     merged = next(member for member in clusters[0].members if member.split_group is not None)
     assert merged.text.count("reference") == sum(piece.text.count("reference") for piece in pieces)
+
+
+@pytest.mark.parametrize("embedding", [[], [1.0], [float("nan"), 0.0], [float("inf"), 0.0]])
+def test_sibling_embeddings_are_validated_before_comparisons(embedding):
+    pieces = chunk_file(collected("reference " * 1500))
+    for piece in pieces:
+        piece.embedding = [1.0, 0.0]
+    pieces[-1].embedding = embedding
+    with pytest.raises(SimilarityConfigError):
+        build_clusters(pieces)
 
 
 def test_fenced_headings_are_not_promoted_to_sections_during_split():

@@ -4,6 +4,9 @@ All notable changes to SkillEvaluator are documented in this file.
 
 ## Unreleased
 
+- Tier 2 content clustering skips unused similarity comparisons between pieces
+  of the same long section, while retaining the same duplicate findings.
+
 ## 1.3.1 - 2026-11-30
 
 - Stable PR comments can verify scans routed through an approved shared component.

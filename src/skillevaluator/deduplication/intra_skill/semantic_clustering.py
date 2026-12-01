@@ -112,11 +112,15 @@ def build_clusters(
     # Row i contains the upper-triangle scores (i, i + 1), ..., (i, n - 1).
     # Packed doubles avoid a tuple key and boxed float for every pair.
     pair_scores = [array("d") for _ in range(n - 1)]
+    has_split_pieces = any(chunk.split_group is not None for chunk in chunks)
 
     for i, j in combinations(range(n), 2):
+        if has_split_pieces and siblings(i, j):
+            pair_scores[i].append(0.0)
+            continue
         score = unit_vector_similarity(units[i], units[j])
         pair_scores[i].append(score)
-        if score >= threshold and not siblings(i, j):
+        if score >= threshold:
             uf.union(i, j)
 
     clusters: list[ContentCluster] = []
