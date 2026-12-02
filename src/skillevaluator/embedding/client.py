@@ -450,7 +450,6 @@ def _validated_vector_values(
 
     maximum_component = math.sqrt(sys.float_info.max / len(vector))
     values: list[float] = []
-    norm = 0.0
     for value in vector:
         if not isinstance(value, (int, float)) or isinstance(value, bool):
             raise SimilarityConfigError(f"{context} vector values must be finite numbers.")
@@ -463,8 +462,8 @@ def _validated_vector_values(
         if abs(numeric) > maximum_component:
             raise SimilarityConfigError(f"{context} vector magnitude is too large for numerically stable similarity.")
         values.append(numeric)
-        norm = math.hypot(norm, numeric)
 
+    norm = math.hypot(*values)
     if not math.isfinite(norm):
         raise SimilarityConfigError(f"{context} vector magnitude is not numerically stable.")
     if norm == 0.0 and not allow_zero:

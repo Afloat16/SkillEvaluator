@@ -674,6 +674,31 @@ class TestQuery:
         assert len(matches) == 1
         assert matches[0].entry_b == "similar"
 
+    @pytest.mark.parametrize("dimension", [1536, 8192])
+    @pytest.mark.parametrize("scale", [1.0, 1e150, 1e-250, 1e-310])
+    def test_exact_threshold_keeps_small_nonparallel_components(self, dimension: int, scale: float) -> None:
+        vector = [scale] + [scale * 1e-8] * (dimension - 1)
+        registry = EmbeddingRegistry(_make_mock_client([vector]))
+        for name, embedding in (
+            ("axis", [scale] + [0.0] * (dimension - 1)),
+            ("identical", list(vector)),
+        ):
+            registry._entries[name] = RegistryEntry(
+                name=name,
+                description="d",
+                path=name,
+                content_type="skill",
+                embedding=embedding,
+            )
+
+        matches = registry.query("test query", threshold=1.0)
+
+        assert [(match.entry_b, match.score) for match in matches] == [("identical", 1.0)]
+        scores = {match.entry_b: match.score for match in registry.query("test query", threshold=0.0)}
+        expected_axis_score = 1.0 / math.sqrt(1.0 + (dimension - 1) * (vector[1] / vector[0]) ** 2)
+        assert scores["axis"] == pytest.approx(expected_axis_score, rel=0.0, abs=5e-16)
+        assert scores["axis"] < 1.0
+
     @pytest.mark.parametrize("query_method", ["query", "query_entry"])
     def test_description_query_text_limit_fails_before_embedding(self, monkeypatch, query_method: str) -> None:
         client = _make_mock_client([[1.0, 0.0]])
