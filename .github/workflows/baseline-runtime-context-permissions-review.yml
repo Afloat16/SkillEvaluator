@@ -9,13 +9,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      SOURCE_SHA: 380f91957e501c98e1ed386f204c94059f52f1e1
-      SOURCE_TREE: 184ee2167748d3ba70f43aac4498b4bd96993674
+      SOURCE_SHA: eada83cb0f8efbf7d8f6d12f0e42f06632fbd3ba
+      SOURCE_TREE: e985c6ad999551d3caaac9aaadf00e3a8804df8b
       CONTROL_SHA: 6b350ef0a09956f6280675d9751a5fff1160e340
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
         with:
-          ref: 380f91957e501c98e1ed386f204c94059f52f1e1
+          ref: eada83cb0f8efbf7d8f6d12f0e42f06632fbd3ba
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
@@ -50,6 +50,32 @@ jobs:
               for path, content in original.items():
                   path.write_bytes(content)
               assert all(path.read_bytes() == content for path, content in original.items())
+          PY
+      - name: Verify authored build-control regressions on the previous digest
+        run: |
+          uv run --no-sync python - <<'PY'
+          import hashlib, os, subprocess, sys
+          from pathlib import Path
+          from xml.etree import ElementTree
+          path = Path("src/skillevaluator/tier3/baseline_store.py")
+          original = path.read_bytes()
+          test = Path("tests/tier3/test_baseline_file_metadata.py")
+          test_hash = hashlib.sha256(test.read_bytes()).hexdigest()
+          report = Path(os.environ["RUNNER_TEMP"]) / "authored-build-control.xml"
+          try:
+              path.write_bytes(subprocess.check_output(["git", "show", "380f91957e501c98e1ed386f204c94059f52f1e1:" + str(path)]))
+              result = subprocess.run([sys.executable, "-m", "pytest", "-q", str(test), "-k", "authored_build_control", "--junitxml=" + str(report)])
+              cases = ElementTree.parse(report).findall(".//testcase")
+              assert result.returncode == 1 and len(cases) == 12
+              assert all(case.find("failure") is not None and case.find("error") is None and case.find("skipped") is None for case in cases)
+              assert all("authored build-control permissions must change baseline identity" in ((case.find("failure").get("message") or "") + (case.find("failure").text or "")) for case in cases)
+              assert hashlib.sha256(test.read_bytes()).hexdigest() == test_hash
+          finally:
+              path.write_bytes(original)
+              assert path.read_bytes() == original
+              assert hashlib.sha256(test.read_bytes()).hexdigest() == test_hash
+          subprocess.run(["git", "diff", "--exit-code"], check=True)
+          subprocess.run(["git", "diff", "--cached", "--exit-code"], check=True)
           PY
       - name: Run complete baseline and runtime-staging test modules
         run: |
