@@ -1,0 +1,98 @@
+name: Follow-up main synchronization validation
+on:
+  push:
+    branches: [validate/pr-review-followup-20261204]
+permissions:
+  contents: read
+jobs:
+  focused:
+    name: PR ${{ matrix.pr }} exact merged source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - pr: 969
+            source: 885efdb36f0485fdc577fa2e4a764d412e795953
+            tree: 749bd33c37b3263a0b28e1624823a78c2de5dabf
+            oldhead: 47ac35df43fe22973b9c73728ed7c7dac6f003bf
+            tests: "[\"tests/inference\"]"
+            format_paths: "[\"src/skillevaluator/inference/client.py\",\"tests/inference/test_llm_client.py\"]"
+          - pr: 970
+            source: 44f12f5ee5468592249a40b35f9b6db32c8ebe44
+            tree: 46cb0ea4d2c49a91ffe789ff642a956ad7c49624
+            oldhead: de5653b80a86afc6f35fbb93527df77a29473258
+            tests: "[\"tests/tier3/test_judge_parse_robustness.py\",\"tests/tier3/test_judge_policies.py\",\"tests/tier3/test_judge_failure_artifacts.py\",\"tests/test_judge_lift_integrity.py\",\"tests/test_llm_judge.py\",\"tests/test_harbor_collector_runtime_failures.py\"]"
+            format_paths: "[\"src/skillevaluator/tier3/eval_core/llm_judge.py\",\"src/skillevaluator/tier3/harbor/templates/eval.py\",\"tests/tier3/test_judge_parse_robustness.py\"]"
+    env:
+      PR_NUMBER: ${{ matrix.pr }}
+      SOURCE_SHA: ${{ matrix.source }}
+      SOURCE_TREE: ${{ matrix.tree }}
+      OLD_HEAD: ${{ matrix.oldhead }}
+      BASE_SHA: ea11253f4574d8a46be6ad16d0763d357cb337c3
+      TEST_PATHS: ${{ matrix.tests }}
+      FORMAT_PATHS: ${{ matrix.format_paths }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          ref: ${{ matrix.source }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@d31148d669074a8d0a63714ba94f3201e7020bc3
+        with:
+          version: "0.13.8"
+      - name: Verify exact source, merge parents, and locked dependencies
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(git show -s --format=%P HEAD)" = "$OLD_HEAD $BASE_SHA"
+          git diff --exit-code
+          git diff --cached --exit-code
+          uv sync --locked --all-extras --python 3.12
+      - name: Run relevant existing regression modules
+        run: |
+          uv run --no-sync python - <<'PY'
+          import json, os, subprocess, sys
+          from pathlib import Path
+          from xml.etree import ElementTree
+          paths = json.loads(os.environ["TEST_PATHS"])
+          report = Path(os.environ["RUNNER_TEMP"]) / ("pr" + os.environ["PR_NUMBER"] + ".xml")
+          result = subprocess.run([sys.executable, "-m", "pytest", "-q", *paths, "--junitxml=" + str(report)])
+          if report.exists():
+              cases = ElementTree.parse(report).findall(".//testcase")
+              counts = {kind: sum(case.find(kind) is not None for case in cases) for kind in ("failure", "error", "skipped")}
+              counts["total"] = len(cases)
+              counts["passed"] = len(cases) - sum(counts[kind] for kind in ("failure", "error", "skipped"))
+              print("EXACT_SOURCE_TEST_RESULTS", json.dumps({"pr": os.environ["PR_NUMBER"], "source": os.environ["SOURCE_SHA"], "paths": paths, **counts}))
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as stream:
+                  stream.write("### PR #" + os.environ["PR_NUMBER"] + "\n\n")
+                  stream.write("Source: `" + os.environ["SOURCE_SHA"] + "`\n\n")
+                  stream.write("Test results: `" + json.dumps(counts) + "`\n")
+          raise SystemExit(result.returncode)
+          PY
+      - name: Lint, source boundary, and distributions
+        run: |
+          set -euo pipefail
+          uv run --no-sync ruff check .
+          uv run --no-sync python - <<'PY'
+          import json, os, subprocess
+          subprocess.run(["ruff", "format", "--check", *json.loads(os.environ["FORMAT_PATHS"])], check=True)
+          PY
+          python scripts/check_oss_boundary.py --root . --allowlist config/oss_boundary_allowlist.json
+          uv run --no-sync python -m build --outdir "$RUNNER_TEMP/pr-dist"
+      - name: Verify final source identity
+        if: always()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(git show -s --format=%P HEAD)" = "$OLD_HEAD $BASE_SHA"
+          git diff --exit-code
+          git diff --cached --exit-code
+          git diff --check
