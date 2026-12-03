@@ -1,0 +1,72 @@
+name: Baseline runtime context permission review validation
+on:
+  push:
+    branches: [validate/baseline-runtime-context-permissions-20261203]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SOURCE_SHA: 380f91957e501c98e1ed386f204c94059f52f1e1
+      SOURCE_TREE: 184ee2167748d3ba70f43aac4498b4bd96993674
+      CONTROL_SHA: 6b350ef0a09956f6280675d9751a5fff1160e340
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          ref: 380f91957e501c98e1ed386f204c94059f52f1e1
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@d31148d669074a8d0a63714ba94f3201e7020bc3
+        with:
+          version: "0.13.8"
+      - name: Verify source and install locked dependencies
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          uv sync --locked --all-extras --python 3.12
+      - name: Verify 26 regressions on the previous production sources
+        run: |
+          uv run --no-sync python - <<'PY'
+          import os, subprocess, sys
+          from pathlib import Path
+          from xml.etree import ElementTree
+          paths = [Path("src/skillevaluator/tier3/baseline_store.py"), Path("src/skillevaluator/tier3/harbor/adapter.py")]
+          original = {p: p.read_bytes() for p in paths}
+          report = Path(os.environ["RUNNER_TEMP"]) / "baseline-control.xml"
+          try:
+              for path in paths:
+                  path.write_bytes(subprocess.check_output(["git", "show", os.environ["CONTROL_SHA"] + ":" + str(path)]))
+              result = subprocess.run([sys.executable, "-m", "pytest", "-q", "tests/tier3/test_baseline_file_metadata.py", "-k", "authored_runtime_context or root", "--junitxml=" + str(report)])
+              cases = ElementTree.parse(report).findall(".//testcase")
+              assert result.returncode == 1 and len(cases) == 26
+              assert all(case.find("failure") is not None and case.find("error") is None and case.find("skipped") is None for case in cases)
+          finally:
+              for path, content in original.items():
+                  path.write_bytes(content)
+              assert all(path.read_bytes() == content for path, content in original.items())
+          PY
+      - name: Run complete baseline and runtime-staging test modules
+        run: |
+          uv run --no-sync pytest -q tests/tier3/test_baseline_file_metadata.py tests/tier3/test_baseline_digest_streaming.py tests/tier3/test_baseline_context_digest.py tests/test_harbor_input_staging.py tests/test_baseline_store.py tests/test_harbor_adapter_safety.py tests/test_harbor_runtime_skill_isolation.py tests/test_harbor_secure_docker_environment.py
+      - name: Lint, source boundary, and distributions
+        run: |
+          set -euo pipefail
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check src/skillevaluator/tier3/baseline_store.py src/skillevaluator/tier3/harbor/adapter.py tests/tier3/test_baseline_file_metadata.py
+          python scripts/check_oss_boundary.py --root . --allowlist config/oss_boundary_allowlist.json
+          uv run --no-sync python -m build --outdir "$RUNNER_TEMP/baseline-dist"
+      - name: Verify final source identity
+        if: always()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          git diff --exit-code
+          git diff --cached --exit-code
+          git diff --check
