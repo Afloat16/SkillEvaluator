@@ -1,0 +1,134 @@
+name: Main synchronization focused validation
+on:
+  push:
+    branches: [validate/pr-main-sync-20261203]
+permissions:
+  contents: read
+jobs:
+  focused:
+    name: PR ${{ matrix.pr }} exact merged source
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - pr: 905
+            source: ac712720b71431c34e3545cc19e50d9e90923e1e
+            tree: ee298f061e7692e8d33f78a1d627a0968c20fa48
+            oldhead: a38982e4a69530f5b365da685004ba173cc6273d
+            tests: "[\"tests/tier3/test_declarative_preflight_errors.py\"]"
+            format_paths: "[\"src/skillevaluator/tier3/eval_core/declarative_checks.py\",\"tests/tier3/test_declarative_preflight_errors.py\"]"
+          - pr: 908
+            source: 62c235e503572ec54fd804caedd84d8f55731d48
+            tree: 2097305880fa1d7be6a5aac4deb31756b057d69a
+            oldhead: c4df4eb019efa9f7add059845633a3a9b2a93214
+            tests: "[\"tests/inference/test_llm_client_initialization.py\"]"
+            format_paths: "[\"src/skillevaluator/inference/client.py\",\"tests/inference/test_llm_client_initialization.py\"]"
+          - pr: 909
+            source: 5cdc5843f6626f98a97dcaed8acad6d091e41c5d
+            tree: 25d7a6881636763f6c1e74370b25bf03cb616994
+            oldhead: 633be07ec65ac3cac5aad10b6a35ef08c9d05a2d
+            tests: "[\"tests/test_catalog_worker_failures.py\",\"tests/test_report_name_collisions.py\"]"
+            format_paths: "[\"src/skillevaluator/cli.py\",\"tests/test_catalog_worker_failures.py\"]"
+          - pr: 910
+            source: 9eb83a181905cf09ec7834279985cf3fc17fb2a3
+            tree: 2375204beb0d974f958b24b98b5b3ad5c4d7e4ed
+            oldhead: 38a7e0c3b78b3487c357cedd9d7a344cc3fa7705
+            tests: "[\"tests/validators/test_quality_manifest_read_errors.py\",\"tests/test_precommit.py\"]"
+            format_paths: "[\"src/skillevaluator/validators/quality_score.py\",\"tests/test_precommit.py\",\"tests/validators/test_quality_manifest_read_errors.py\"]"
+          - pr: 911
+            source: 6ca75dda664bd2839e21cf36468c0e8f65ed7379
+            tree: 1132f18df416bac079d13fa556355f0fcf2b3ff0
+            oldhead: 12c9aa14d1603a8ca463f47d0d6d632d2d2a91e8
+            tests: "[\"tests/test_pass_summary_recovery_scale.py\",\"tests/test_harbor_collector_runtime_failures.py\"]"
+            format_paths: "[\"src/skillevaluator/tier3/harbor/collector.py\",\"tests/test_pass_summary_recovery_scale.py\"]"
+          - pr: 913
+            source: 0039151f6c68644ca14064def5a32cb2fa41c790
+            tree: 5788e4e2b53b4327aef8e46a6398ceac9fc4563e
+            oldhead: f0c9c19ffc80003988135dd691f52edd1f3439e0
+            tests: "[\"tests/deduplication/utils/test_chunk_budget.py\",\"tests/deduplication/utils/test_chunker.py\"]"
+            format_paths: "[\"src/skillevaluator/deduplication/intra_skill/intra_skill_validator.py\",\"src/skillevaluator/deduplication/plugin/commands.py\",\"src/skillevaluator/deduplication/utils/chunker.py\",\"tests/deduplication/utils/test_chunk_budget.py\",\"tests/deduplication/utils/test_chunker.py\"]"
+          - pr: 914
+            source: 67fe03012c8338025c9fb81025675f68df424e5e
+            tree: 493a8b8ce7ec2ffb766febd3b728a7892baaaae5
+            oldhead: 739833f497fc178159caa13eeb8ae1b1de9e9631
+            tests: "[\"tests/validators/test_script_lint.py\"]"
+            format_paths: "[\"src/skillevaluator/validators/script_lint.py\",\"tests/validators/test_script_lint.py\"]"
+          - pr: 922
+            source: 56dc392165f3874807f6ac737d8f09a1d5608d46
+            tree: 62e1323a23957fd20ef48e4d0a15543edc1c20ec
+            oldhead: eada83cb0f8efbf7d8f6d12f0e42f06632fbd3ba
+            tests: "[\"tests/tier3/test_baseline_file_metadata.py\",\"tests/tier3/test_baseline_digest_streaming.py\",\"tests/tier3/test_baseline_context_digest.py\",\"tests/test_harbor_input_staging.py\",\"tests/test_baseline_store.py\",\"tests/test_harbor_adapter_safety.py\",\"tests/test_harbor_runtime_skill_isolation.py\",\"tests/test_harbor_secure_docker_environment.py\"]"
+            format_paths: "[\"src/skillevaluator/tier3/baseline_store.py\",\"src/skillevaluator/tier3/harbor/adapter.py\",\"tests/test_baseline_store.py\",\"tests/tier3/test_baseline_digest_streaming.py\",\"tests/tier3/test_baseline_file_metadata.py\"]"
+    env:
+      PR_NUMBER: ${{ matrix.pr }}
+      SOURCE_SHA: ${{ matrix.source }}
+      SOURCE_TREE: ${{ matrix.tree }}
+      OLD_HEAD: ${{ matrix.oldhead }}
+      BASE_SHA: ea11253f4574d8a46be6ad16d0763d357cb337c3
+      TEST_PATHS: ${{ matrix.tests }}
+      FORMAT_PATHS: ${{ matrix.format_paths }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          ref: ${{ matrix.source }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@d31148d669074a8d0a63714ba94f3201e7020bc3
+        with:
+          version: "0.13.8"
+      - name: Verify exact source, merge parents, and locked dependencies
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(git show -s --format=%P HEAD)" = "$OLD_HEAD $BASE_SHA"
+          git diff --exit-code
+          git diff --cached --exit-code
+          uv sync --locked --all-extras --python 3.12
+      - name: Run relevant existing regression modules
+        run: |
+          uv run --no-sync python - <<'PY'
+          import json, os, subprocess, sys
+          from pathlib import Path
+          from xml.etree import ElementTree
+          paths = json.loads(os.environ["TEST_PATHS"])
+          report = Path(os.environ["RUNNER_TEMP"]) / ("pr" + os.environ["PR_NUMBER"] + ".xml")
+          result = subprocess.run([sys.executable, "-m", "pytest", "-q", *paths, "--junitxml=" + str(report)])
+          if report.exists():
+              cases = ElementTree.parse(report).findall(".//testcase")
+              counts = {kind: sum(case.find(kind) is not None for case in cases) for kind in ("failure", "error", "skipped")}
+              counts["total"] = len(cases)
+              counts["passed"] = len(cases) - sum(counts[kind] for kind in ("failure", "error", "skipped"))
+              print("EXACT_SOURCE_TEST_RESULTS", json.dumps({"pr": os.environ["PR_NUMBER"], "source": os.environ["SOURCE_SHA"], "paths": paths, **counts}))
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as stream:
+                  stream.write("### PR #" + os.environ["PR_NUMBER"] + "\n\n")
+                  stream.write("Source: `" + os.environ["SOURCE_SHA"] + "`\n\n")
+                  stream.write("Test results: `" + json.dumps(counts) + "`\n")
+          raise SystemExit(result.returncode)
+          PY
+      - name: Lint, source boundary, and distributions
+        run: |
+          set -euo pipefail
+          uv run --no-sync ruff check .
+          uv run --no-sync python - <<'PY'
+          import json, os, subprocess
+          subprocess.run(["ruff", "format", "--check", *json.loads(os.environ["FORMAT_PATHS"])], check=True)
+          PY
+          python scripts/check_oss_boundary.py --root . --allowlist config/oss_boundary_allowlist.json
+          uv run --no-sync python -m build --outdir "$RUNNER_TEMP/pr-dist"
+      - name: Verify final source identity
+        if: always()
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test "$(git show -s --format=%P HEAD)" = "$OLD_HEAD $BASE_SHA"
+          git diff --exit-code
+          git diff --cached --exit-code
+          git diff --check
