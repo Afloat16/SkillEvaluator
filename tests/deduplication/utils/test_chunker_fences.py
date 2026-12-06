@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Keep literal fenced-code headings within their parent deduplication section."""
+"""Keep literal Markdown blocks within their parent deduplication section."""
 
 from pathlib import Path
 
@@ -87,3 +87,38 @@ def test_file_collection_preserves_original_lines_and_fence_content(tmp_path: Pa
         assert "".join(original_lines[chunk.start_line - 1 : chunk.end_line]).strip() == chunk.text
     assert chunks[0].start_line == 5
     assert chunks[0].text == section.replace("\n", newline).strip()
+
+
+@pytest.mark.parametrize("opener, closer", [("<pre>", "</pre>"), ("<!--", "-->"), ("<script>", "</script>")])
+@pytest.mark.parametrize("newline", ["\n", "\r\n"], ids=["lf", "crlf"])
+def test_html_block_headings_preserve_collected_sections(
+    tmp_path: Path, opener: str, closer: str, newline: str
+) -> None:
+    frontmatter = "---\nname: example\ndescription: A simple example\n---\n"
+    section = f"## Usage\n{opener}\n# A literal example " + "with complete source evidence " * 5 + f"\n{closer}\n"
+    following = "## Next\n" + "Follow the next documented step. " * 5 + "\n"
+    content = (frontmatter + section + following).replace("\n", newline)
+    (tmp_path / "SKILL.md").write_bytes(content.encode("utf-8"))
+    chunks = chunk_file(collect_files(tmp_path)[0])
+    assert [chunk.heading for chunk in chunks] == ["## Usage", "## Next"]
+    assert chunks[0].text == section.replace("\n", newline).strip()
+    assert chunks[0].start_line == 5
+    original_lines = content.splitlines(keepends=True)
+    for chunk in chunks:
+        assert "".join(original_lines[chunk.start_line - 1 : chunk.end_line]).strip() == chunk.text
+
+
+@pytest.mark.parametrize(
+    "heading, label",
+    [(" # First", "# First"), ("   ## First", "## First"), ("First\n=====", "First"), ("First\n-----", "First")],
+)
+def test_commonmark_headings_start_distinct_chunks(heading: str, label: str) -> None:
+    first = heading + "\n" + "First section instructions. " * 5 + "\n\n"
+    second = heading.replace("First", "Second") + "\n" + "Second section instructions. " * 5 + "\n"
+    chunks = chunk_file(collected(first + second, offset=4))
+    assert [chunk.heading for chunk in chunks] == [label, label.replace("First", "Second")]
+    assert [chunk.text for chunk in chunks] == [first.strip(), second.strip()]
+    assert [(chunk.start_line, chunk.end_line) for chunk in chunks] == [
+        (5, 4 + len(first.splitlines())),
+        (5 + len(first.splitlines()), 4 + len((first + second).splitlines())),
+    ]

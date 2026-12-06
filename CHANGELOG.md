@@ -27,6 +27,7 @@ All notable changes to SkillEvaluator are documented in this file.
 
 ### Fixed
 
+- Tier 2 content deduplication follows Markdown section boundaries, keeping literal headings in HTML blocks with their parent section and recognizing indented and Setext headings.
 - GPT-5 and GPT-6 reasoning deployments behind Azure OpenAI's `openai-compatible`
   provider (`https://<resource>.openai.azure.com/openai/v1` or
   `https://<resource>.cognitiveservices.azure.com/openai/v1`) send
