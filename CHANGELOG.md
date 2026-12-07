@@ -39,6 +39,9 @@ All notable changes to SkillEvaluator are documented in this file.
 
 ### Fixed
 
+- Tier 2 context deduplication keeps heading-like lines inside HTML comments and
+  raw HTML blocks within their parent Markdown section, preserving source ranges.
+
 - The Tier 1 SkillSpector LLM security scan forwards
   `SKILL_EVAL_LLM_EXTRA_HEADERS` for the `openai-compatible` provider.
   This lets gateways that require a routing header accept scan requests.

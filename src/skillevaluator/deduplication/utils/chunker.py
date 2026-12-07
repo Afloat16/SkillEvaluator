@@ -148,11 +148,11 @@ def chunk_markdown(
 ) -> list[ContentChunk]:
     """Split markdown into heading-level sections with line tracking."""
     lines = collected.content.splitlines(keepends=True)
-    # A heading-like line in a fenced example is literal content, not a section.
-    fenced_lines = {
+    # Heading-like lines in fenced examples and raw HTML belong to their section.
+    literal_lines = {
         line + collected.line_offset + 1
         for token in MarkdownIt("commonmark").parse(collected.content)
-        if token.type == "fence" and token.map is not None
+        if token.type in {"fence", "html_block"} and token.map is not None
         for line in range(*token.map)
     }
     sections: list[ContentChunk] = []
@@ -161,7 +161,7 @@ def chunk_markdown(
     current_lines: list[str] = []
 
     for i, line in enumerate(lines, start=collected.line_offset + 1):
-        match = None if i in fenced_lines else HEADING_PATTERN.match(line)
+        match = None if i in literal_lines else HEADING_PATTERN.match(line)
         if match:
             if current_lines:
                 raw_text = "".join(current_lines)

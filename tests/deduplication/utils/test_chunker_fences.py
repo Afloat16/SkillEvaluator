@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Keep literal fenced-code headings within their parent deduplication section."""
+"""Keep literal block headings within their parent deduplication section."""
 
 from pathlib import Path
 
@@ -32,9 +32,13 @@ def collected(content: str, offset: int = 0) -> CollectedFile:
         ("~~~~", "~~~\n# Still code", "~~~~~"),
         ("```", "~~~\n# Different fence marker", "```"),
         ("   ```python", "# Zero-indent content\nprint(1)", "   ```"),
+        ("<!--", "# A hidden comment\n## Another comment", "-->"),
+        ("<pre>", "# Literal text\n## Another literal heading", "</pre>"),
+        ("<script>", "# Literal script content", "</script>"),
+        ("<![CDATA[", "# Literal character data", "]]>"),
     ],
 )
-def test_fenced_headings_remain_literal(opener: str, code: str, closer: str, offset: int) -> None:
+def test_literal_block_headings_remain_literal(opener: str, code: str, closer: str, offset: int) -> None:
     section = f"## Usage\n{opener}\n{code}\n{closer}\n"
     content = section + "## Next\nDone\n"
     chunks = chunk_file(collected(content, offset), min_chars=1)
